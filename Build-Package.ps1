@@ -282,6 +282,11 @@ $restartReminder = if ($null -ne $cfg.RestartReminderMinutes) { [int]$cfg.Restar
 $restartDeadline = if ($null -ne $cfg.RestartDeadlineHours) { [int]$cfg.RestartDeadlineHours } else { 24 }
 $restartWarning  = if ($null -ne $cfg.RestartWarningMinutes) { [int]$cfg.RestartWarningMinutes } else { 15 }
 $duringSetup = if ($null -eq $cfg.InstallDuringSetup) { $true } else { [bool]$cfg.InstallDuringSetup }
+# Popup and checks (Builder tab 4): defaults of the switches at the top of Install.ps1
+$silent         = $cfg.Silent -eq $true
+$noPopup        = $silent -or $cfg.NoPopup -eq $true
+$noProcessCheck = $cfg.NoProcessCheck -eq $true
+$installCmdLine = (@('install.cmd') + @($(if ($noProcessCheck) { '/noprocesscheck' }), $(if ($silent) { '/silent' } elseif ($noPopup) { '/noconsent' }) | Where-Object { $_ })) -join ' '
 if ($window -notin 'Always', 'DuringWorkHours', 'OutsideWorkHours') { throw "InstallWindow must be 'Always', 'DuringWorkHours' or 'OutsideWorkHours' (now: '$window')." }
 if ($noUser -notin 'Install', 'Wait') { throw "NoUserAction must be 'Install' or 'Wait' (now: '$noUser')." }
 if ($window -ne 'Always' -and @($hours -split ',' | Where-Object { $_ -notmatch '^\d{1,2}:\d{2}-\d{1,2}:\d{2}$' }).Count) { throw "WorkHours must have the form '08:00-17:00', or multiple blocks like '09:00-10:00,13:00-14:00' (now: '$hours')." }
@@ -341,7 +346,8 @@ foreach ($f in 'install.cmd', 'uninstall.cmd') {
 }
 
 # ---------- Intune scripts ----------
-Write-Text (Join-Path $intune 'Requirement.ps1') ((Fill (Read-KitText 'Intune\Requirement.ps1')).Replace('{{CHECK_PROCESSES}}', 'true'))
+# Don't check whether the app is open (NoProcessCheck): then Requirement.ps1 doesn't check it either
+Write-Text (Join-Path $intune 'Requirement.ps1') ((Fill (Read-KitText 'Intune\Requirement.ps1')).Replace('{{CHECK_PROCESSES}}', $(if ($noProcessCheck) { 'false' } else { 'true' })))
 if ($detectMethod -ne 'Script') {
     # Short detection script with only the chosen method (Detection-AppsAndFeatures.ps1, -File or -Registry)
     Write-Text (Join-Path $intune 'Detection.ps1') (Fill (Read-KitText "Intune\Detection-$detectMethod.ps1"))
@@ -361,8 +367,8 @@ else {
     $e = $null; [System.Management.Automation.Language.Parser]::ParseInput($own, [ref]$null, [ref]$e) | Out-Null
     if ($e) { throw "The own detection script contains an error: $($e[0].Message) (line $($e[0].Extent.StartLineNumber - 7))" }
 }
-# Variant for install.cmd /noprocesscheck: without checking whether the app is open
-Write-Text (Join-Path $intune 'Requirement-NoProcessCheck.ps1') ((Fill (Read-KitText 'Intune\Requirement.ps1')).Replace('{{CHECK_PROCESSES}}', 'false'))
+# Variant for install.cmd /noprocesscheck: without checking whether the app is open (not needed if Requirement.ps1 already doesn't check)
+if (-not $noProcessCheck) { Write-Text (Join-Path $intune 'Requirement-NoProcessCheck.ps1') ((Fill (Read-KitText 'Intune\Requirement.ps1')).Replace('{{CHECK_PROCESSES}}', 'false')) }
 
 # ---------- PowerShell installer for Intune (Install.ps1 / Uninstall.ps1, upload separately) ----------
 function ConvertTo-PsLiteral($v) {
@@ -452,6 +458,9 @@ $fillPs = {
     (Fill $Text).Replace('{{BUILDDATE}}', (Get-Date -Format 'yyyy-MM-dd HH:mm')).Replace('{{KITVERSION}}', $KitVersion)
 }
 $installPs = (& $fillPs (Read-KitText 'Intune\Install.ps1')).
+    Replace('{{NO_PROCESS_CHECK}}', $(if ($noProcessCheck) { '$true ' } else { '$false' })).
+    Replace('{{NO_POPUP}}', $(if ($noPopup) { '$true ' } else { '$false' })).
+    Replace('{{SILENT}}', $(if ($silent) { '$true ' } else { '$false' })).
     Replace('{{SCHAKELAARS}}', $switchLines).
     Replace('{{INSTELLINGEN}}', ($settingLines -join "`r`n")).
     Replace('{{ONDERDELEN}}', ($compLines -join "`r`n")).
@@ -503,7 +512,7 @@ Program
     32-bit: No  |  Signature check: No
     Parameters are switches at the top of Install.ps1 (`$NoProcessCheck, `$NoPopup, `$Silent, `$Switches).
   Or the old Command line type:
-    Install command  : install.cmd    (optionally with parameters, see below)
+    Install command  : $installCmdLine    (optionally with more parameters, see below)
     Uninstall command: uninstall.cmd
   Install behavior   : System
   Restart behavior   : Determine behavior based on return codes
@@ -531,6 +540,8 @@ When
   Tijdvenster        : $windowText
   Idle               : $(if ($idleMin -gt 0) { "install right away after $idleMin minutes idle or with a locked screen, without popup" } else { 'off (always the popup first)' })
   Nobody signed in   : $(if ($noUser -eq 'Wait') { 'wait until someone signs in' } else { 'install right away (also outside the time window)' })
+  Popup              : $(if ($silent) { 'none, and no notifications (Silent)' } elseif ($noPopup) { 'none, install right away; the notifications stay (NoPopup)' } else { 'yes, the user can postpone' })
+  App open           : $(if ($noProcessCheck) { 'not checked (NoProcessCheck); Requirement.ps1 doesn''t check it either' } else { 'the installation waits until the app is closed' })
   Outside the time window the requirement script reports "Outside time window"; Intune tries again
   at a later check. So the installation doesn't start at the exact minute.
 

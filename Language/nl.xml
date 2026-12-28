@@ -156,7 +156,6 @@
     <t><en>'helper code not loaded'</en><nl>'hulpcode niet geladen'</nl></t>
     <t><en>"ERROR with the shortcut in the kit folder: $($_.Exception.Message)"</en><nl>"FOUT bij de snelkoppeling in de kit-map: $($_.Exception.Message)"</nl></t>
     <t><en>"Something went wrong:`n`n$first`n`nThe details are in:`n$($script:ErrorLog)"</en><nl>"Er ging iets mis:`n`n$first`n`nDe details staan in:`n$($script:ErrorLog)"</nl></t>
-    <t><en>"The installation steps are now written by hand ('Create installation steps automatically from the components' is off), so install-app.cmd doesn't change along with the components.`n`nTurn on automatic creation? Your own text is then replaced by the steps from the components."</en><nl>"De installatiestappen worden nu met de hand geschreven ('Installatiestappen automatisch maken uit de onderdelen' staat uit), dus install-app.cmd verandert niet mee met de onderdelen.`n`nAutomatisch maken aanzetten? Je eigen tekst wordt dan vervangen door de stappen uit de onderdelen."</nl></t>
     <t><en>"Copying $name..."</en><nl>"Kopieren van $name..."</nl></t>
     <t><en>"copy to $($m.Groups[1].Value.TrimEnd('\'))"</en><nl>"kopiëren naar $($m.Groups[1].Value.TrimEnd('\'))"</nl></t>
     <t><en>'used in extra steps'</en><nl>'gebruikt in extra stappen'</nl></t>
@@ -514,7 +513,7 @@
     <t><en>'Copy'</en><nl>'Kopiëren'</nl></t>
     <t><en>'component (tab 2)'</en><nl>'onderdeel (tabblad 2)'</nl></t>
     <t><en>'Restart prompt - text'</en><nl>'Herstartmelding - tekst'</nl></t>
-    <t><en>'    # ---------- 4. Postpone ----------'</en><nl>'    # ---------- 4. Uitstellen ----------'</nl></t>
+    <t><en>'    # ---------- 4a. Postpone ----------'</en><nl>'    # ---------- 4a. Uitstellen ----------'</nl></t>
     <t><en>'    # ---------- 4d. Uninstall ----------'</en><nl>'    # ---------- 4d. Verwijderen ----------'</nl></t>
     <t><en>"$($d.ConsentTimeoutMinutes) minutes"</en><nl>"$($d.ConsentTimeoutMinutes) minuten"</nl></t>
     <t><en>'15 minutes'</en><nl>'15 minuten'</nl></t>
@@ -590,6 +589,33 @@
     <t><en>"`nERROR: $($_.Exception.Message)"</en><nl>"`nFOUT: $($_.Exception.Message)"</nl></t>
     <t><en>"$ver  (replaced)"</en><nl>"$ver  (vervangen)"</nl></t>
     <t><en>"$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [uninstall] Start (package: $PackageDir)"</en><nl>"$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') - [uninstall] Start (pakket: $PackageDir)"</nl></t>
+    <t><en>'    # ---------- 4. Popup and checks ----------'</en><nl>'    # ---------- 4. Popup en controles ----------'</nl></t>
+    <t><en>"    NoPopup        = $(if ($d.NoPopup -eq $true) { '$true' } else { '$false' })   # `$true = no popup, install right away (notifications stay)"</en><nl>"    NoPopup        = $(if ($d.NoPopup -eq $true) { '$true' } else { '$false' })   # `$true = geen popup, direct installeren (meldingen blijven)"</nl></t>
+    <t><en>"    Silent         = $(if ($d.Silent -eq $true) { '$true' } else { '$false' })   # `$true = no popup and no notifications"</en><nl>"    Silent         = $(if ($d.Silent -eq $true) { '$true' } else { '$false' })   # `$true = geen popup en geen meldingen"</nl></t>
+    <t><en>"    NoProcessCheck = $(if ($d.NoProcessCheck -eq $true) { '$true' } else { '$false' })   # `$true = don't check whether the app is open"</en><nl>"    NoProcessCheck = $(if ($d.NoProcessCheck -eq $true) { '$true' } else { '$false' })   # `$true = niet controleren of de app open staat"</nl></t>
+    <t><en>"Popup                : $(if ($d.Silent -eq $true) { 'none, and no notifications (silent)' } elseif ($d.NoPopup -eq $true) { 'none, install right away (notifications stay)' } else { 'yes' })"</en><nl>"Popup                : $(if ($d.Silent -eq $true) { 'geen, en geen meldingen (stil)' } elseif ($d.NoPopup -eq $true) { 'geen, direct installeren (meldingen blijven)' } else { 'ja' })"</nl></t>
+    <t><en>"App open             : $(if ($d.NoProcessCheck -eq $true) { 'not checked' } else { 'install waits until the app is closed' })"</en><nl>"App open             : $(if ($d.NoProcessCheck -eq $true) { 'niet gecontroleerd' } else { 'installatie wacht tot de app dicht is' })"</nl></t>
+    <t><en>"No popup: $(if ($New.NoPopup -eq $true) { 'on' } else { 'off' })"</en><nl>"Geen popup: $(if ($New.NoPopup -eq $true) { 'aan' } else { 'uit' })"</nl></t>
+    <t><en>"Completely silent: $(if ($New.Silent -eq $true) { 'on' } else { 'off' })"</en><nl>"Helemaal stil: $(if ($New.Silent -eq $true) { 'aan' } else { 'uit' })"</nl></t>
+    <t><en>"Check whether the app is open: $(if ($New.NoProcessCheck -eq $true) { 'off' } else { 'on' })"</en><nl>"Controleren of de app open staat: $(if ($New.NoProcessCheck -eq $true) { 'uit' } else { 'aan' })"</nl></t>
+    <t><en>'The user can''t postpone: the installation starts as soon as Intune runs it (within the time window). The postpone settings below don''t apply then.'</en><nl>'De gebruiker kan niet uitstellen: de installatie start zodra Intune hem uitvoert (binnen het tijdvenster). De uitstelregels hieronder gelden dan niet.'</nl></t>
+    <t><en>'No restart prompt either: choose a restart in Intune if the app needs one.'</en><nl>'Ook geen herstartmelding: kies in Intune een herstart als de app die nodig heeft.'</nl></t>
+    <t><en>'Only for installers that can handle an open app themselves. Requirement.ps1 then doesn''t check it either.'</en><nl>'Alleen voor installers die zelf met een open app om kunnen gaan. Requirement.ps1 controleert het dan ook niet.'</nl></t>
+    <t><en>'Default: a popup with Later and Update now, and the installation waits until the app is closed. You can also change these switches later at the top of Install.ps1 in Intune.'</en><nl>'Standaard: een popup met Later en Nu bijwerken, en de installatie wacht tot de app dicht is. Je kunt deze schakelaars later ook bovenaan Install.ps1 in Intune aanpassen.'</nl></t>
+    <t><en>'NSIS installer: /S = silent.'</en><nl>'NSIS-installer: /S = stil.'</nl></t>
+    <t><en>' There is a driver (.inf) next to this file: this is probably a setup wizard. For a driver, install the .inf itself with pnputil /add-driver (see README, Drivers).'</en><nl>' Naast dit bestand staat een driver (.inf): dit is waarschijnlijk een installatiewizard. Installeer een driver met pnputil /add-driver op het .inf-bestand zelf (zie LEESMIJ, Drivers).'</nl></t>
+    <t><en>"The installation steps (tab 2) still start '$_', but that file is not in the app folder. Turn on 'Create installation steps automatically from the components', or remove that line from the steps."</en><nl>"De installatiestappen (tabblad 2) starten nog '$_', maar dat bestand staat niet in de app-map. Zet 'Installatiestappen automatisch maken uit de onderdelen' aan, of haal die regel uit de stappen."</nl></t>
+    <t><en>"The installation steps are now written by hand ('Create installation steps automatically from the components' is off), so install-app.cmd doesn't change along with the components."</en><nl>"De installatiestappen zijn nu met de hand geschreven ('Installatiestappen automatisch maken uit de onderdelen' staat uit), dus install-app.cmd verandert niet mee met de onderdelen."</nl></t>
+    <t><en>"`n`nThe steps still start $Removed. If you keep them, the package can't be built until you remove that line yourself."</en><nl>"`n`nDe stappen starten nog $Removed. Houd je ze zo, dan kan het pakket pas gebouwd worden als je die regel zelf weghaalt."</nl></t>
+    <t><en>"`n`nTurn on automatic creation? Your own text is then replaced by the steps from the components."</en><nl>"`n`nAutomatisch maken aanzetten? Je eigen tekst wordt dan vervangen door de stappen uit de onderdelen."</nl></t>
+    <t><en>'Installation steps'</en><nl>'Installatiestappen'</nl></t>
+    <t><en>'Change use'</en><nl>'Gebruik wijzigen'</nl></t>
+    <t><en>'Select one or more rows in the table first.'</en><nl>'Kies eerst een of meer rijen in de tabel.'</nl></t>
+    <t><en>'The logo and the registry file from an ADMX keep their use. Double-click the ADMX file to change its settings.'</en><nl>'Het logo en het registerbestand uit een ADMX houden hun gebruik. Dubbelklik op het ADMX-bestand om de instellingen te wijzigen.'</nl></t>
+    <t><en>"$name has two extensions. Explorer probably hides the last one (View &gt; File name extensions is off). It works, but the name in the steps is then $name. Rename the file first if that is not what you want."</en><nl>"$name heeft twee extensies. Verkenner verbergt waarschijnlijk de laatste (Weergeven &gt; Bestandsnaamextensies staat uit). Het werkt, maar in de stappen heet het bestand dan $name. Hernoem het eerst als je dat niet wilt."</nl></t>
+    <t><en>"No access to the registry key with your account: $RegKey"</en><nl>"Geen toegang tot de registersleutel met je eigen account: $RegKey"</nl></t>
+    <t><en>'The test runs as you; Intune runs the detection as SYSTEM, which can usually read it. Check it in regedit as administrator, or choose another detection.'</en><nl>'De test draait als jij; Intune draait de detectie als SYSTEM, en dat kan hem meestal wel lezen. Controleer het in regedit als administrator, of kies een andere detectie.'</nl></t>
+    <t><en>'Windows saves a driver there as oem&lt;number&gt;.inf, not under its own name. For a driver, use a detection script on the driver store (see README, Drivers).'</en><nl>'Windows bewaart een driver daar als oem&lt;nummer&gt;.inf, niet onder zijn eigen naam. Gebruik voor een driver een detectiescript op de driverstore (zie LEESMIJ, Drivers).'</nl></t>
   </strings>
   <xaml>
     <t><en>Fill in the details, preview the popup and build the Intune package.</en><nl>Vul de gegevens in, bekijk de popup en bouw het Intune-pakket.</nl></t>
@@ -776,6 +802,12 @@
     <t><en>Update now</en><nl>Nu bijwerken</nl></t>
     <t><en>Notification</en><nl>Melding</nl></t>
     <t><en>Close</en><nl>Sluiten</nl></t>
+    <t><en>Popup and checks</en><nl>Popup en controles</nl></t>
+    <t><en>No popup: install right away (the notifications bottom right stay)</en><nl>Geen popup: direct installeren (de meldingen rechtsonder blijven)</nl></t>
+    <t><en>Completely silent: no popup and no notifications</en><nl>Helemaal stil: geen popup en geen meldingen</nl></t>
+    <t><en>Don't check whether the app is open</en><nl>Niet controleren of de app open staat</nl></t>
+    <t><en>Change use...</en><nl>Gebruik wijzigen...</nl></t>
+    <t><en>Choose again what the installation does with the selected files: install, copy to a folder or only include</en><nl>Kies opnieuw wat de installatie doet met de gekozen bestanden: installeren, naar een map kopiëren of alleen meenemen</nl></t>
   </xaml>
   <lines>
     <t><en>rem  INSTALLATION STEPS - $AppName</en><nl>rem  INSTALLATIESTAPPEN - $AppName</nl></t>
@@ -793,7 +825,7 @@
     <t><en>Install script   : Intune\Install.ps1     (upload separately; can be changed later without repackaging)</en><nl>Install script   : Intune\Install.ps1     (los uploaden; later aan te passen zonder opnieuw te verpakken)</nl></t>
     <t><en>Parameters are switches at the top of Install.ps1 (`$NoProcessCheck, `$NoPopup, `$Silent, `$Switches).</en><nl>Parameters zijn schakelaars bovenaan Install.ps1 (`$NoProcessCheck, `$NoPopup, `$Silent, `$Switches).</nl></t>
     <t><en>Or the old Command line type:</en><nl>Of het oude type Command line:</nl></t>
-    <t><en>Install command  : install.cmd    (optionally with parameters, see below)</en><nl>Install command  : install.cmd    (eventueel met parameters, zie hieronder)</nl></t>
+    <t><en>Install command  : $installCmdLine    (optionally with more parameters, see below)</en><nl>Install command  : $installCmdLine    (eventueel met meer parameters, zie hieronder)</nl></t>
     <t><en>Return codes       : leave as default (1618 = Retry is already included)</en><nl>Return codes       : standaard laten staan (1618 = Retry zit er al in)</nl></t>
     <t><en>Supersedence (only for a new Win32 app in Intune; not for a fix of the same version)</en><nl>Supersedence (alleen bij een nieuwe Win32-app in Intune; niet bij een fix van dezelfde versie)</nl></t>
     <t><en>Add the previous version. You choose Uninstall previous version yourself:</en><nl>Voeg de vorige versie toe. Uninstall previous version kies je zelf:</nl></t>
@@ -1029,6 +1061,25 @@
     <t><en>&gt;&gt;"%KIT_DATA%\update.log" echo %DATE% %TIME:~0,8% - [uninstall] Done (exit code %UNINSTALL_EXITCODE%)</en><nl>&gt;&gt;"%KIT_DATA%\update.log" echo %DATE% %TIME:~0,8% - [uninstall] Klaar (exitcode %UNINSTALL_EXITCODE%)</nl></t>
     <t><en>- _Kit\Settings.psd1                 (default folder for installers, subfolder for the package)</en><nl>- _Kit\Settings.psd1                 (standaardmap voor installers, submap voor het pakket)</nl></t>
     <t><en>- _Kit\DefaultTexts.psd1             (your own default texts, and DefaultTexts.nl.psd1 for Dutch apps)</en><nl>- _Kit\DefaultTexts.psd1             (je eigen standaardteksten, en DefaultTexts.nl.psd1 voor Nederlandse apps)</nl></t>
+    <t><en>AppUpdateKit Builder - form to create update packages with a popup.</en><nl>AppUpdateKit Builder - formulier om update-pakketten met een popup te maken.</nl></t>
+    <t><en>Start it with Start-Builder.cmd (double-click).</en><nl>Start hem met Start-Builder.cmd (dubbelklikken).</nl></t>
+    <t><en>- Choose apps or create a new app (folder Apps\&lt;AppId&gt;)</en><nl>- Apps kiezen of een nieuwe app maken (map Apps\&lt;AppId&gt;)</nl></t>
+    <t><en>- Choose the installer: name, version, type and silent parameters are recognised</en><nl>- De installer kiezen: naam, versie, type en stille parameters worden herkend</nl></t>
+    <t><en>- Choose the detection (Apps &amp; features, file, registry or own script) and test it on this PC</en><nl>- De detectie kiezen (Apps en onderdelen, bestand, register of eigen script) en testen op deze pc</nl></t>
+    <t><en>- Fill in the logo (.svg/.ico/.png/.jpg, or from the installer), colour, postpone rules, time blocks and texts</en><nl>- Logo (.svg/.ico/.png/.jpg, of uit de installer), kleur, uitstelregels, tijdblokken en teksten invullen</nl></t>
+    <t><en>- Preview every popup on your own screen</en><nl>- Elke popup als voorbeeld op je eigen scherm bekijken</nl></t>
+    <t><en>- Save and build the .intunewin package (via Build-Package.ps1) in the chosen package folder</en><nl>- Opslaan en het .intunewin-pakket bouwen (via Build-Package.ps1) in de gekozen pakketmap</nl></t>
+    <t><en>- See all earlier builds on the Versions tab</en><nl>- Alle eerdere builds zien op het tabblad Versies</nl></t>
+    <t><en>Gets the icon from the Icon table of an MSI and returns the path to a temporary .ico/.exe/.dll</en><nl>Haalt het pictogram uit de Icon-tabel van een MSI en geeft het pad naar een tijdelijke .ico/.exe/.dll terug</nl></t>
+    <t><en>Converts an .svg to a PNG of Size x Size with a transparent background.</en><nl>Zet een .svg om naar een PNG van Size x Size met een doorzichtige achtergrond.</nl></t>
+    <t><en>Windows can't draw SVG itself; that's why Edge (headless) does it.</en><nl>Windows kan zelf geen SVG tekenen; daarom doet Edge (headless) dat.</nl></t>
+    <t><en>rem Starts the AppUpdateKit Builder. Double-clicking is enough.</en><nl>rem Start de AppUpdateKit Builder. Dubbelklikken is genoeg.</nl></t>
+    <t><en>Your apps go here: one folder per app with app.psd1, the logo, the installers and the installation steps.</en><nl>Hier komen je apps: per app een map met app.psd1, het logo, de installers en de installatiestappen.</nl></t>
+    <t><en>Create a new app with "+ New app" in the Builder, or with .\New-App.ps1.</en><nl>Een nieuwe app maak je met "+ Nieuwe app" in de Builder, of met .\New-App.ps1.</nl></t>
+    <t><en>Per app and version the Builder puts a reference to the built package here (PackageLocation.txt),</en><nl>Per app en versie zet de Builder hier een verwijzing naar het gebouwde pakket (PackageLocation.txt),</nl></t>
+    <t><en>and earlier builds of the same version in _archive. If you build without a package folder, the package itself goes here.</en><nl>en eerdere builds van dezelfde versie in _archive. Bouw je zonder pakketmap, dan komt het pakket zelf hier.</nl></t>
+    <t><en>Popup              : $(if ($silent) { 'none, and no notifications (Silent)' } elseif ($noPopup) { 'none, install right away; the notifications stay (NoPopup)' } else { 'yes, the user can postpone' })</en><nl>Popup              : $(if ($silent) { 'geen, en geen meldingen (Silent)' } elseif ($noPopup) { 'geen, direct installeren; de meldingen blijven (NoPopup)' } else { 'ja, de gebruiker kan uitstellen' })</nl></t>
+    <t><en>App open           : $(if ($noProcessCheck) { 'not checked (NoProcessCheck); Requirement.ps1 doesn''t check it either' } else { 'the installation waits until the app is closed' })</en><nl>App open           : $(if ($noProcessCheck) { 'niet gecontroleerd (NoProcessCheck); Requirement.ps1 controleert het ook niet' } else { 'de installatie wacht tot de app dicht is' })</nl></t>
   </lines>
   <comments>
     <t><en># Determine the kit folder (also if $PSScriptRoot is empty, e.g. when started from PowerShell ISE)</en><nl># Map van de kit bepalen (ook als $PSScriptRoot leeg is, bijv. bij starten vanuit PowerShell ISE)</nl></t>
@@ -1216,7 +1267,7 @@
     <t><en># 2. app.psd1 and the own cmd files with the right encoding</en><nl># 2. app.psd1 en de eigen cmd-bestanden met de juiste codering</nl></t>
     <t><en># 3. Shared scripts and default texts (identical for every app), in the language of the app</en><nl># 3. Gedeelde scripts en standaardteksten (identiek voor elke app), in de taal van de app</nl></t>
     <t><en># Own detection script from the Builder (DetectScript in app.psd1)</en><nl># Eigen detectiescript uit de Builder (DetectScript in app.psd1)</nl></t>
-    <t><en># Variant for install.cmd /noprocesscheck: without checking whether the app is open</en><nl># Variant voor install.cmd /noprocesscheck: zonder controle of de app open staat</nl></t>
+    <t><en># Variant for install.cmd /noprocesscheck: without checking whether the app is open (not needed if Requirement.ps1 already doesn't check)</en><nl># Variant voor install.cmd /noprocesscheck: zonder controle of de app open staat (niet nodig als Requirement.ps1 al niet controleert)</nl></t>
     <t><en># ---------- PowerShell installer for Intune (Install.ps1 / Uninstall.ps1, upload separately) ----------</en><nl># ---------- PowerShell-installer voor Intune (Install.ps1 / Uninstall.ps1, los uploaden) ----------</nl></t>
     <t><en># Same command lines as install-app.cmd</en><nl># Zelfde opdrachtregels als install-app.cmd</nl></t>
     <t><en># ---------- Bron: full copy of this version (settings, installers, all files) ----------</en><nl># ---------- Bron: volledige kopie van deze versie (instellingen, installers, alle bestanden) ----------</nl></t>
@@ -1225,7 +1276,7 @@
     <t><en># 5. Result (0, 3010, 1641 = success)</en><nl># 5. Resultaat (0, 3010, 1641 = gelukt)</nl></t>
     <t><en># ---------- 1. Basics (required) ----------</en><nl># ---------- 1. Basis (verplicht) ----------</nl></t>
     <t><en># ---------- 2. Appearance ----------</en><nl># ---------- 2. Uiterlijk ----------</nl></t>
-    <t><en># ---------- 4. Postpone ----------</en><nl># ---------- 4. Uitstellen ----------</nl></t>
+    <t><en># ---------- 4a. Postpone ----------</en><nl># ---------- 4a. Uitstellen ----------</nl></t>
     <t><en># ---------- 4b. When ----------</en><nl># ---------- 4b. Wanneer ----------</nl></t>
     <t><en># ---------- 4d. Uninstall ----------</en><nl># ---------- 4d. Verwijderen ----------</nl></t>
     <t><en>#  1. SWITCHES  ($true = on)</en><nl>#  1. SCHAKELAARS  ($true = aan)</nl></t>
@@ -1265,6 +1316,277 @@
     <t><en># also the Dutch days of older versions</en><nl># ook de Nederlandse dagen van oudere versies</nl></t>
     <t><en># placeholders of versions before 1.3</en><nl># plaatshouders van versies voor 1.3</nl></t>
     <t><en># Versions before 1.3 used Dutch file names: move those first.</en><nl># Versies voor 1.3 gebruikten Nederlandse bestandsnamen: die eerst verplaatsen.</nl></t>
+    <t><en># Completely silent includes "no popup"; the postpone settings only apply when there is a popup</en><nl># Helemaal stil betekent ook "geen popup"; de uitstelregels gelden alleen als er een popup is</nl></t>
+    <t><en># Popup and checks (Builder tab 4): defaults of the switches at the top of Install.ps1</en><nl># Popup en controles (Builder, tabblad 4): standaardwaarden van de schakelaars bovenaan Install.ps1</nl></t>
+    <t><en># Don't check whether the app is open (NoProcessCheck): then Requirement.ps1 doesn't check it either</en><nl># Niet controleren of de app open staat (NoProcessCheck): dan controleert Requirement.ps1 het ook niet</nl></t>
+    <t><en># ---------- 4. Popup and checks ----------</en><nl># ---------- 4. Popup en controles ----------</nl></t>
+    <t><en># $true = no popup, install right away (the notifications bottom right stay)</en><nl># $true = geen popup, direct installeren (de meldingen rechtsonder blijven)</nl></t>
+    <t><en># $true = no popup and no notifications</en><nl># $true = geen popup en geen meldingen</nl></t>
+    <t><en># $true = don't check whether the app is open (the installer must handle that itself)</en><nl># $true = niet controleren of de app open staat (de installer moet daar zelf mee om kunnen gaan)</nl></t>
+    <t><en># Marks of the installer program itself (a loose 'NSIS' also occurs in other files)</en><nl># Kenmerken van het installatieprogramma zelf (een losse 'NSIS' komt ook in andere bestanden voor)</nl></t>
+    <t><en># Next to a driver (.inf) this is usually the vendor's wizard: it often ignores silent switches</en><nl># Naast een driver (.inf) is dit meestal de wizard van de leverancier: die negeert vaak de stille parameters</nl></t>
+    <t><en># Files that the installation steps start (in quotes, e.g. "setup.exe") but that are not in the app folder.</en><nl># Bestanden die de installatiestappen starten (tussen aanhalingstekens, bijv. "setup.exe") maar die niet in de app-map staan.</nl></t>
+    <t><en># Same check as Build-Package.ps1, so you see it when saving and not only when building.</en><nl># Zelfde controle als in Build-Package.ps1, zodat je het al bij opslaan ziet en niet pas bij bouwen.</nl></t>
+    <t><en># With -Current (Component, CopyTo or KeepOnly): change the use of a file that is already in the app folder.</en><nl># Met -Current (Component, CopyTo of KeepOnly): het gebruik wijzigen van een bestand dat al in de app-map staat.</nl></t>
+    <t><en># Installers become a component; other files (documentation, driver files, configuration) only go along in the package</en><nl># Installers worden een onderdeel; andere bestanden (documentatie, driverbestanden, configuratie) gaan alleen mee in het pakket</nl></t>
+    <t><en># Choose again what happens with one or more selected rows: install as a component, copy to a folder or only include</en><nl># Opnieuw kiezen wat er met een of meer gekozen rijen gebeurt: installeren als onderdeel, naar een map kopiëren of alleen meenemen</nl></t>
+    <t><en># Away from the old use</en><nl># Het oude gebruik weghalen</nl></t>
+    <t><en># The new use</en><nl># Het nieuwe gebruik</nl></t>
+    <t><en># Still exactly one main component</en><nl># Nog steeds precies één hoofdonderdeel</nl></t>
+    <t><en># Double extension (e.g. Install.cmd.cmd or setup.exe.txt): Explorer hides the last one when file extensions are off</en><nl># Dubbele extensie (bijv. Install.cmd.cmd of setup.exe.txt): Verkenner verbergt de laatste als bestandsextensies uit staan</nl></t>
+    <t><en># Test-Path also says 'no' when the key exists but this account may not read it</en><nl># Test-Path zegt ook 'nee' als de sleutel bestaat maar dit account hem niet mag lezen</nl></t>
+    <!-- Builder and Settings.default.psd1: only for the Dutch-only kit (Tools\Build-DutchKit.ps1) -->
+    <t><en># Languages: translating the Builder, the scripts for the laptop and the template (Language\Translate.ps1 and Language\&lt;language&gt;.xml)</en><nl># Talen: de Builder, de scripts voor de laptop en het sjabloon vertalen (Language\Translate.ps1 en Language\&lt;taal&gt;.xml)</nl></t>
+    <t><en># Language of this Builder. In another language this script runs translated (Language\Translate.ps1); then that language is here.</en><nl># Taal van deze Builder. In een andere taal draait dit script vertaald (Language\Translate.ps1); dan staat die taal hier.</nl></t>
+    <t><en># Language of the app that is open: decides the default texts, the buttons in the popups and the scripts in the package</en><nl># Taal van de app die open staat: bepaalt de standaardteksten, de knoppen in de popups en de scripts in het pakket</nl></t>
+    <t><en># Version of the kit (file VERSION in the kit folder, e.g. 1.2.0)</en><nl># Versie van de kit (bestand VERSION in de kit-map, bijv. 1.2.0)</nl></t>
+    <t><en># Own settings are not in GitHub: create them from the default version if they don't exist yet.</en><nl># Eigen instellingen staan niet in GitHub: maak ze aan uit de standaardversie als ze er nog niet zijn.</nl></t>
+    <t><en># Files of versions before 1.3 under their old Dutch names (left behind by an update with an older Update-Kit): remove them</en><nl># Bestanden van versies voor 1.3 onder hun oude Nederlandse namen (achtergebleven na bijwerken met een oudere Update-Kit): weghalen</nl></t>
+    <t><en># Built-in Dutch texts (for apps with Language = 'nl'); overridden by _Kit\DefaultTexts.nl.psd1 (see Get-DefaultTexts)</en><nl># Ingebouwde Nederlandse teksten (voor apps met Language = 'nl'); overschreven door _Kit\DefaultTexts.nl.psd1 (zie Get-DefaultTexts)</nl></t>
+    <t><en># Built-in texts; overridden by _Kit\DefaultTexts.psd1 (see Get-DefaultTexts)</en><nl># Ingebouwde teksten; overschreven door _Kit\DefaultTexts.psd1 (zie Get-DefaultTexts)</nl></t>
+    <t><en># A file from _Kit (or the template) as text, translated to the language (Language\Translate.ps1)</en><nl># Een bestand uit _Kit (of het sjabloon) als tekst, vertaald naar de taal (Language\Translate.ps1)</nl></t>
+    <t><en># Settings for this kit: default folder for installers and the subfolder for the package (_Kit\Settings.psd1)</en><nl># Instellingen voor deze kit: standaardmap voor installers en de submap voor het pakket (_Kit\Settings.psd1)</nl></t>
+    <t><en># Change InstallerFolder in _Kit\Settings.psd1; the rest of the file (comments, PackageSubfolder) stays</en><nl># InstallerFolder aanpassen in _Kit\Settings.psd1; de rest van het bestand (uitleg, PackageSubfolder) blijft staan</nl></t>
+    <t><en># Versions before 1.3 used Dutch key names (InstallerMap, PakketSubmap): rename them in the file</en><nl># Versies voor 1.3 gebruikten Nederlandse namen (InstallerMap, PakketSubmap): hernoem ze in het bestand</nl></t>
+    <t><en>#region ===================== Logic (also usable without a window) =====================</en><nl>#region ===================== Logica (ook bruikbaar zonder venster) =====================</nl></t>
+    <t><en># Read via a copy with BOM (Notepad saves UTF-8 without BOM)</en><nl># Lezen via een kopie met BOM (Kladblok slaat UTF-8 op zonder BOM)</nl></t>
+    <t><en># Default texts for all apps: _Kit\DefaultTexts.psd1, completed with the built-in texts</en><nl># Standaardteksten voor alle apps: _Kit\DefaultTexts.psd1, aangevuld met de ingebouwde teksten</nl></t>
+    <t><en># Version folder of an installer, as starting point for 'Browse...' at 'Save package to' (fills in nothing automatically):</en><nl># Versiemap van een installer, als startpunt voor 'Kiezen...' bij 'Pakket opslaan in' (vult zelf niets in):</nl></t>
+    <t><en># A file or folder of a build. Builds of versions before 1.3 used Dutch names: use those if the new one isn't there.</en><nl># Een bestand of map van een build. Builds van versies voor 1.3 gebruikten Nederlandse namen: gebruik die als de nieuwe er niet is.</nl></t>
+    <t><en># All builds of an app: Output\&lt;AppId&gt;\&lt;version&gt;\ and earlier builds in Output\&lt;AppId&gt;\_archive\&lt;version&gt;_&lt;date&gt;\</en><nl># Alle builds van een app: Output\&lt;AppId&gt;\&lt;versie&gt;\ en eerdere builds in Output\&lt;AppId&gt;\_archive\&lt;versie&gt;_&lt;datum&gt;\</nl></t>
+    <t><en># Is the package in its own folder (OutputFolder)? Then there is only a reference here.</en><nl># Staat het pakket in een eigen map (OutputFolder)? Dan staat hier alleen een verwijzing.</nl></t>
+    <t><en># (_archief: versions before 1.3)</en><nl># (_archief: versies voor 1.3)</nl></t>
+    <t><en># Export the Icon table: the icons become separate files in the subfolder Icon</en><nl># De Icon-tabel exporteren: de pictogrammen worden losse bestanden in de submap Icon</nl></t>
+    <t><en># Determine the kind of file from the first bytes: 00 00 01 00 = .ico, 'MZ' = .exe/.dll</en><nl># Soort bestand bepalen aan de eerste bytes: 00 00 01 00 = .ico, 'MZ' = .exe/.dll</nl></t>
+    <t><en># Recognises the installer type and suggests silent parameters</en><nl># Herkent het type installer en stelt stille parameters voor</nl></t>
+    <t><en># Search the first 4 MB for marks of the installer program</en><nl># Zoek in de eerste 4 MB naar kenmerken van het installatieprogramma</nl></t>
+    <t><en># Searches "Apps &amp; features" on THIS PC for an uninstall command</en><nl># Zoekt in "Apps en onderdelen" op DEZE pc naar een verwijdercommando</nl></t>
+    <t><en># Type, suggested parameters and (for MSI) product code of a file that needs to be installed</en><nl># Type, voorgestelde parameters en (bij MSI) productcode van een bestand dat geïnstalleerd moet worden</nl></t>
+    <t><en># Typical helper components: also accept "already installed" (1638)</en><nl># Gebruikelijke hulponderdelen: ook "al geïnstalleerd" (1638) goedkeuren</nl></t>
+    <t><en># 64-bit registry, just like Group Policy</en><nl># 64-bit register, net als Groepsbeleid</nl></t>
+    <t><en># Creates install-app.cmd: components in order, with their own parameters and allowed exit codes.</en><nl># Maakt install-app.cmd: onderdelen op volgorde, met hun eigen parameters en toegestane exitcodes.</nl></t>
+    <t><en># If a component fails, the installation stops with the exit code of that component.</en><nl># Mislukt een onderdeel, dan stopt de installatie met de exitcode van dat onderdeel.</nl></t>
+    <t><en># Uninstall by name (MSI product code or the app's own uninstaller); works on every laptop</en><nl># Verwijderen op naam (MSI-productcode of de eigen uninstaller van de app); werkt op elke laptop</nl></t>
+    <t><en># Edge is on every Windows 10/11 laptop; Chrome as a fallback</en><nl># Edge staat op elke Windows 10/11-laptop; Chrome als reserve</nl></t>
+    <t><en># Own profile folder: otherwise Edge passes the command to an Edge window that is already open</en><nl># Eigen profielmap: anders geeft Edge de opdracht door aan een Edge-venster dat al open staat</nl></t>
+    <t><en># PS 5.1: $IsWindows doesn't exist</en><nl># PS 5.1: $IsWindows bestaat niet</nl></t>
+    <t><en># The window is rendered larger (small headless windows are cut off at the bottom): cut the logo out at the top left</en><nl># Het venster wordt groter getekend (kleine headless vensters worden onderaan afgekapt): knip het logo linksboven uit</nl></t>
+    <t><en># Creates an .ico (256x256, PNG inside) from an .svg/.png/.jpg/.bmp, or gets the icon from an .exe</en><nl># Maakt een .ico (256x256, met PNG erin) van een .svg/.png/.jpg/.bmp, of haalt het pictogram uit een .exe</nl></t>
+    <t><en># Ask for the largest size (256x256) first; ExtractAssociatedIcon only gives 32x32 (blurry)</en><nl># Vraag eerst de grootste maat (256x256); ExtractAssociatedIcon geeft alleen 32x32 (wazig)</nl></t>
+    <t><en># New installation: first the New text of the app, then the default New text</en><nl># Nieuwe installatie: eerst de New-tekst van de app, dan de standaard New-tekst</nl></t>
+    <t><en># Everything about a built version, from Output\&lt;AppId&gt;\&lt;version&gt;\Source and BuildInfo.txt</en><nl># Alles over een gebouwde versie, uit Output\&lt;AppId&gt;\&lt;versie&gt;\Source en BuildInfo.txt</nl></t>
+    <t><en># Default texts as they were when this version was built</en><nl># Standaardteksten zoals ze waren toen deze versie werd gebouwd</nl></t>
+    <t><en># Short list of differences between an old version and what is in the Builder now</en><nl># Korte lijst met verschillen tussen een oude versie en wat nu in de Builder staat</nl></t>
+    <t><en># Is this path in the kit's Output folder? Then Build-Package.ps1 always builds in Output\&lt;AppId&gt;\&lt;version&gt;.</en><nl># Ligt dit pad in de Output-map van de kit? Dan bouwt Build-Package.ps1 altijd in Output\&lt;AppId&gt;\&lt;versie&gt;.</nl></t>
+    <t><en># Is this path in the kit's Apps\ (the app folders)? The package must not go there.</en><nl># Ligt dit pad in Apps\ van de kit (de app-mappen)? Daar mag het pakket niet komen.</nl></t>
+    <t><en># Package folder: when saving it may still be empty or not exist yet; when building it is required (Confirm-OutputFolder)</en><nl># Pakketmap: bij opslaan mag hij nog leeg zijn of nog niet bestaan; bij bouwen is hij verplicht (Confirm-OutputFolder)</nl></t>
+    <t><en># The detection script as the build makes it (for 'Test on this PC'),</en><nl># Het detectiescript zoals de build het maakt (voor 'Testen op deze pc'),</nl></t>
+    <t><en># or with -Explain the explain script that does the same check and tells why</en><nl># of met -Explain het uitlegscript dat dezelfde controle doet en vertelt waarom</nl></t>
+    <t><en># Explanation in the Builder's language; the script itself as it goes into the package (the app's language)</en><nl># Uitleg in de taal van de Builder; het script zelf zoals het in het pakket komt (de taal van de app)</nl></t>
+    <t><en># for tests: only load the functions</en><nl># voor tests: alleen de functies laden</nl></t>
+    <t><en># Sharp on screens with 125%/150%/200% scaling: tell Windows that the Builder scales itself.</en><nl># Scherp op schermen met 125%/150%/200% schaal: vertel Windows dat de Builder zelf schaalt.</nl></t>
+    <t><en># Without this Windows enlarges the window as a picture and it becomes blurry. Must be before the first window.</en><nl># Zonder dit vergroot Windows het venster als plaatje en wordt het wazig. Moet voor het eerste venster.</nl></t>
+    <t><en># -2 = DPI_AWARENESS_CONTEXT_SYSTEM_AWARE (Windows 10 1703+); otherwise the older call</en><nl># -2 = DPI_AWARENESS_CONTEXT_SYSTEM_AWARE (Windows 10 1703+); anders de oudere aanroep</nl></t>
+    <t><en># ---------- Language of the Builder (English / Nederlands) ----------</en><nl># ---------- Taal van de Builder (English / Nederlands) ----------</nl></t>
+    <t><en># Chosen once at the first start; after that remembered per user in %LOCALAPPDATA%\AppUpdateKit\language.txt.</en><nl># Eén keer gekozen bij de eerste start; daarna per gebruiker onthouden in %LOCALAPPDATA%\AppUpdateKit\language.txt.</nl></t>
+    <t><en># If the choice doesn't match this Builder, this script runs translated into that language.</en><nl># Past de keuze niet bij deze Builder, dan draait dit script vertaald in die taal.</nl></t>
+    <t><en># Small window in two languages; returns 'nl' or 'en' ($null when closed)</en><nl># Klein venster in twee talen; geeft 'nl' of 'en' terug ($null bij sluiten)</nl></t>
+    <t><en># Start the Builder again; it then reads the saved language</en><nl># De Builder opnieuw starten; die leest dan de opgeslagen taal</nl></t>
+    <t><en># Versions before 1.3 kept the choice in taal.txt</en><nl># Versies voor 1.3 bewaarden de keuze in taal.txt</nl></t>
+    <t><en># Other language: run this script translated (Language\&lt;language&gt;.xml, via Language\Translate.ps1) here</en><nl># Andere taal: dit script hier vertaald uitvoeren (Language\&lt;taal&gt;.xml, via Language\Translate.ps1)</nl></t>
+    <t><en># Own identity in the taskbar, so Windows shows the Builder icon and not that of PowerShell</en><nl># Eigen identiteit in de taakbalk, zodat Windows het pictogram van de Builder toont en niet dat van PowerShell</nl></t>
+    <t><en># From a network drive (e.g. I:\apps) Windows doesn't always load the icon: use a local copy in the own profile</en><nl># Vanaf een netwerkschijf (bijv. I:\apps) laadt Windows het pictogram niet altijd: gebruik een lokale kopie in het eigen profiel</nl></t>
+    <t><en># What happens with the icon goes to %LOCALAPPDATA%\AppUpdateKit\startup.log (overwritten at every start)</en><nl># Wat er met het pictogram gebeurt, komt in %LOCALAPPDATA%\AppUpdateKit\startup.log (bij elke start overschreven)</nl></t>
+    <t><en># Copy for the shortcut in the kit folder: Explorer often doesn't show an icon that is itself on a network drive.</en><nl># Kopie voor de snelkoppeling in de kit-map: Verkenner toont vaak geen pictogram dat zelf op een netwerkschijf staat.</nl></t>
+    <t><en># %ProgramData% is local on every PC and readable for every account.</en><nl># %ProgramData% is op elke pc lokaal en leesbaar voor elk account.</nl></t>
+    <t><en># Start menu shortcut with the same taskbar identity (AppUserModelID) and the icon.</en><nl># Snelkoppeling in het startmenu met dezelfde taakbalk-identiteit (AppUserModelID) en het pictogram.</nl></t>
+    <t><en># Windows gets the taskbar icon of an app with its own identity from such a shortcut; without a shortcut</en><nl># Windows haalt het taakbalkpictogram van een app met een eigen identiteit uit zo'n snelkoppeling; zonder snelkoppeling</nl></t>
+    <t><en># the taskbar sometimes shows an empty icon at the first start (especially from a network drive).</en><nl># toont de taakbalk bij de eerste start soms een leeg pictogram (vooral vanaf een netwerkschijf).</nl></t>
+    <t><en># Created before the window appears, and after that it is also in the Start menu as "AppUpdateKit Builder".</en><nl># Gemaakt voordat het venster verschijnt, en daarna staat hij ook in het startmenu als "AppUpdateKit Builder".</nl></t>
+    <t><en># Load the icon from the bytes (not via a file address): also works from a network drive</en><nl># Het pictogram uit de bytes laden (niet via een bestandsadres): werkt ook vanaf een netwerkschijf</nl></t>
+    <t><en># Row in the components table</en><nl># Rij in de tabel met onderdelen</nl></t>
+    <t><en># Error while starting (before the window exists): still show a message</en><nl># Fout bij het starten (voordat het venster bestaat): toch een melding tonen</nl></t>
+    <t><en># Shared theme for all Builder windows (buttons, fields, tabs, lists, scrollbars)</en><nl># Gedeeld thema voor alle Builder-vensters (knoppen, velden, tabbladen, lijsten, schuifbalken)</nl></t>
+    <t><en># Header: largest size from the .ico (sharp), otherwise the symbol stays</en><nl># Kopbalk: grootste maat uit de .ico (scherp), anders blijft het symbool staan</nl></t>
+    <t><en># Shortcut "AppUpdateKit Builder" in the kit folder (updated at every start).</en><nl># Snelkoppeling "AppUpdateKit Builder" in de kit-map (bij elke start bijgewerkt).</nl></t>
+    <t><en># The icon points to a local copy (%ProgramData% or %LOCALAPPDATA%): Explorer often leaves an icon on a</en><nl># Het pictogram wijst naar een lokale kopie (%ProgramData% of %LOCALAPPDATA%): Verkenner laat een pictogram op een</nl></t>
+    <t><en># network drive in a shortcut empty. The variable is filled in on every PC and for every account.</en><nl># netwerkschijf in een snelkoppeling vaak leeg. De variabele wordt op elke pc en voor elk account ingevuld.</nl></t>
+    <t><en># AppId of the loaded app</en><nl># AppId van de geladen app</nl></t>
+    <t><en># The table shows the components and the other files in the app folder (Update-FileList)</en><nl># De tabel toont de onderdelen en de andere bestanden in de app-map (Update-FileList)</nl></t>
+    <t><en># Show and log an error, instead of the Builder closing without a message</en><nl># Een fout tonen en loggen, in plaats van dat de Builder zonder melding sluit</nl></t>
+    <t><en># Safety net: every unexpected error in a button or timer gives a message instead of closing</en><nl># Vangnet: elke onverwachte fout in een knop of timer geeft een melding in plaats van sluiten</nl></t>
+    <t><en># Where the package of this version comes from: the folder at 'Save package to', otherwise Output\&lt;AppId&gt;\&lt;version&gt; in the kit</en><nl># Waar het pakket van deze versie vandaan komt: de map bij 'Pakket opslaan in', anders Output\&lt;AppId&gt;\&lt;versie&gt; in de kit</nl></t>
+    <t><en># In the kit's Output folder: normal layout Output\&lt;AppId&gt;\&lt;version&gt; (same rule as Build-Package.ps1)</en><nl># In de Output-map van de kit: gewone indeling Output\&lt;AppId&gt;\&lt;versie&gt; (zelfde regel als Build-Package.ps1)</nl></t>
+    <t><en># Open the file dialog in the folder of the current installer, otherwise in the default folder (_Kit\Settings.psd1).</en><nl># Open het bestandsvenster in de map van de huidige installer, anders in de standaardmap (_Kit\Settings.psd1).</nl></t>
+    <t><en># For a new installer (an update) in the 'versions' folder, so all versions are next to each other.</en><nl># Voor een nieuwe installer (een update) in de map 'versies', zodat alle versies naast elkaar staan.</nl></t>
+    <t><en># that's usually where the installers are</en><nl># daar staan meestal de installers</nl></t>
+    <t><en># Build the text fields</en><nl># De tekstvelden opbouwen</nl></t>
+    <t><en># Update the uninstall steps with the components and copy steps. Don't let an error in here disappear silently.</en><nl># De verwijderstappen bijwerken met de onderdelen en kopieerstappen. Een fout hierin niet stil laten verdwijnen.</nl></t>
+    <t><en># Components changed while the installation steps were written by hand: then install-app.cmd doesn't change along</en><nl># Onderdelen gewijzigd terwijl de installatiestappen met de hand zijn geschreven: dan verandert install-app.cmd niet mee</nl></t>
+    <t><en># Copies the file to the app folder and adds it as a component; returns the info</en><nl># Kopieert het bestand naar de app-map en voegt het toe als onderdeel; geeft de info terug</nl></t>
+    <t><en># Different type (e.g. first .exe, now .msi with the same name)? Then the old parameters no longer apply.</en><nl># Ander type (bijv. eerst .exe, nu .msi met dezelfde naam)? Dan gelden de oude parameters niet meer.</nl></t>
+    <t><en># What the installation does with a file from the app folder (for the list "Files in the package")</en><nl># Wat de installatie doet met een bestand uit de app-map (voor de lijst "Bestanden in het pakket")</nl></t>
+    <t><en># One table: first the components (in installation order), then the other files from the app folder</en><nl># Eén tabel: eerst de onderdelen (in installatievolgorde), dan de andere bestanden uit de app-map</nl></t>
+    <t><en>#region Read ADMX and convert to registry settings</en><nl>#region ADMX lezen en omzetten naar registerinstellingen</nl></t>
+    <t><en># An ADMX describes policy settings of an app; every setting is in the end one or more registry values</en><nl># Een ADMX beschrijft beleidsinstellingen van een app; elke instelling is uiteindelijk een of meer registerwaarden</nl></t>
+    <t><en># (usually under HKLM\Software\Policies\...). The Builder reads the ADMX and the ADML (the texts), lets you choose</en><nl># (meestal onder HKLM\Software\Policies\...). De Builder leest de ADMX en de ADML (de teksten), laat je kiezen</nl></t>
+    <t><en># and makes a .reg file of it that is installed as a component and cleaned up again on uninstall.</en><nl># en maakt er een .reg-bestand van dat als onderdeel wordt geïnstalleerd en bij verwijderen weer wordt opgeruimd.</nl></t>
+    <t><en># The ADML belongs in a language folder next to the ADMX (nl-NL, en-US, ...) or next to it with the same name</en><nl># De ADML hoort in een taalmap naast de ADMX (nl-NL, en-US, ...) of ernaast met dezelfde naam</nl></t>
+    <t><en># Returns @{ Name; AdmlPath; Policies = @(...) }. Only the parts the kit needs.</en><nl># Geeft @{ Name; AdmlPath; Policies = @(...) } terug. Alleen de delen die de kit nodig heeft.</nl></t>
+    <t><en># Categories (only those in this file; references to other ADMX files become the name of the reference)</en><nl># Categorieën (alleen die in dit bestand; verwijzingen naar andere ADMX-bestanden worden de naam van de verwijzing)</nl></t>
+    <t><en># One line for a .reg file. $Value = @{ Type = SZ|EXPAND|MULTI|DWORD|QWORD|DELETE; Data }</en><nl># Eén regel voor een .reg-bestand. $Value = @{ Type = SZ|EXPAND|MULTI|DWORD|QWORD|DELETE; Data }</nl></t>
+    <t><en># Registry values for one chosen setting: list of @{ Key; ValueName; Value }</en><nl># Registerwaarden voor één gekozen instelling: lijst van @{ Key; ValueName; Value }</nl></t>
+    <t><en># Disabled: Group Policy removes the values of the elements</en><nl># Uitgeschakeld: Groepsbeleid haalt de waarden van de elementen weg</nl></t>
+    <t><en># .reg text for all chosen settings, grouped per key. HKLM: the installation runs as SYSTEM.</en><nl># .reg-tekst voor alle gekozen instellingen, gegroepeerd per sleutel. HKLM: de installatie draait als SYSTEM.</nl></t>
+    <t><en># Undo a .reg file: remove every value that the file sets.</en><nl># Een .reg-bestand terugdraaien: elke waarde weghalen die het bestand zet.</nl></t>
+    <t><en># Not whole keys: they may already exist and also contain values of others.</en><nl># Geen hele sleutels: die kunnen al bestaan en ook waarden van anderen bevatten.</nl></t>
+    <t><en># Policy keys (...\Policies\...) that are empty afterwards are removed too, up to just below Policies.</en><nl># Beleidssleutels (...\Policies\...) die daarna leeg zijn, gaan ook weg, tot net onder Policies.</nl></t>
+    <t><en># Only if there is really nothing left in them: values or subkeys of others stay.</en><nl># Alleen als er echt niets meer in zit: waarden of subsleutels van anderen blijven staan.</nl></t>
+    <t><en># Via the 64-bit registry view, also when cmd runs as a 32-bit process (HKLM only)</en><nl># Via de 64-bit registerweergave, ook als cmd als 32-bit proces draait (alleen HKLM)</nl></t>
+    <t><en>#region Read a script and undo it</en><nl>#region Een script lezen en terugdraaien</nl></t>
+    <t><en># The Builder reads an installation script (.ps1 or .cmd) and looks for what it creates permanently:</en><nl># De Builder leest een installatiescript (.ps1 of .cmd) en zoekt wat het blijvend aanmaakt:</nl></t>
+    <t><en># shortcuts, files, folders, registry values, scheduled tasks, services, firewall rules and</en><nl># snelkoppelingen, bestanden, mappen, registerwaarden, geplande taken, services, firewallregels en</nl></t>
+    <t><en># environment variables. For those it makes uninstall lines (for uninstall-app.cmd), in reverse order.</en><nl># omgevingsvariabelen. Daarvoor maakt hij verwijderregels (voor uninstall-app.cmd), in omgekeerde volgorde.</nl></t>
+    <t><en># What it can't undo goes into the block as 'rem FILL IN', with the line number.</en><nl># Wat hij niet kan terugdraaien, komt in het blok als 'rem VUL IN', met het regelnummer.</nl></t>
+    <t><en># PowerShell path -&gt; path for cmd.exe (registry: HKLM:\ -&gt; HKLM\)</en><nl># PowerShell-pad -&gt; pad voor cmd.exe (register: HKLM:\ -&gt; HKLM\)</nl></t>
+    <t><en># Does this look like a file (name.ext with a real extension)? 'v2.0' or '8.18' is a folder.</en><nl># Lijkt dit op een bestand (naam.ext met een echte extensie)? 'v2.0' of '8.18' is een map.</nl></t>
+    <t><en># Returns the possible text values of an expression (usually one), or $null if it can't be determined</en><nl># Geeft de mogelijke tekstwaarden van een expressie terug (meestal één), of $null als dat niet te bepalen is</nl></t>
+    <t><en># Replace nested expressions, from back to front (the offsets then stay right)</en><nl># Geneste expressies vervangen, van achter naar voren (dan blijven de posities kloppen)</nl></t>
+    <t><en># @{ Name = 'Horizon'; Folder = "$env:PUBLIC\Desktop" }: fields that can be determined</en><nl># @{ Name = 'Horizon'; Folder = "$env:PUBLIC\Desktop" }: velden die te bepalen zijn</nl></t>
+    <t><en># $item.Name for a list of @{...}</en><nl># $item.Name voor een lijst van @{...}</nl></t>
+    <t><en># Parameters of a command: Named (name in lower case -&gt; value AST; switch -&gt; $true) and Positional</en><nl># Parameters van een opdracht: Named (naam in kleine letters -&gt; waarde-AST; schakelaar -&gt; $true) en Positional</nl></t>
+    <t><en># One cmd line (also reg.exe/schtasks/... from PowerShell): @{ Undo = @(...) } , @{ Unknown = $true } or $null (nothing permanent)</en><nl># Eén cmd-regel (ook reg.exe/schtasks/... vanuit PowerShell): @{ Undo = @(...) } , @{ Unknown = $true } of $null (niets blijvends)</nl></t>
+    <t><en># Tokens with quotes</en><nl># Tokens met aanhalingstekens</nl></t>
+    <t><en># Redirect to a file: echo ... &gt; file (&gt;&gt; appends to an existing file: can't be undone)</en><nl># Doorsturen naar een bestand: echo ... &gt; bestand (&gt;&gt; voegt toe aan een bestaand bestand: niet terug te draaien)</nl></t>
+    <t><en># Another program (e.g. a setup.exe): unknown what it does permanently</en><nl># Een ander programma (bijv. een setup.exe): onbekend wat het blijvend doet</nl></t>
+    <t><en># Reads a PowerShell script; returns @{ Undo = lines (in order of execution); Unknown = 'line N: text' }</en><nl># Leest een PowerShell-script; geeft @{ Undo = regels (in volgorde van uitvoeren); Unknown = 'regel N: tekst' } terug</nl></t>
+    <t><en># Own functions in the script (e.g. function New-Shortcut($Path, $Target) { ... }): they are read</en><nl># Eigen functies in het script (bijv. function New-Shortcut($Path, $Target) { ... }): die worden gelezen</nl></t>
+    <t><en># where they are called, with the values passed there.</en><nl># waar ze worden aangeroepen, met de waarden die daar worden meegegeven.</nl></t>
+    <t><en># ($Vars/$Undo/$Unknown/$AppDir are $vars/$undo/$unknown/$appDir below: PowerShell ignores case)</en><nl># ($Vars/$Undo/$Unknown/$AppDir zijn hieronder $vars/$undo/$unknown/$appDir: PowerShell kijkt niet naar hoofdletters)</nl></t>
+    <t><en># Not in functions (we read those at the call) and not in foreach loops (we read those per value)</en><nl># Niet in functies (die lezen we bij de aanroep) en niet in foreach-lussen (die lezen we per waarde)</nl></t>
+    <t><en># $env:X = ... only applies to this process: nothing permanent</en><nl># $env:X = ... geldt alleen voor dit proces: niets blijvends</nl></t>
+    <t><en># Read the loop per value, so fields that belong together (e.g. $i.Folder and $i.Name) stay together</en><nl># De lus per waarde lezen, zodat velden die bij elkaar horen (bijv. $i.Folder en $i.Name) bij elkaar blijven</nl></t>
+    <t><en># &amp; "path\something.exe" ... : another program</en><nl># &amp; "pad\iets.exe" ... : een ander programma</nl></t>
+    <t><en># Own function: bind the parameters to the values passed and read the function</en><nl># Eigen functie: de parameters koppelen aan de meegegeven waarden en de functie lezen</nl></t>
+    <t><en># Starting a program is not permanent; starting an installer or command maybe is</en><nl># Een programma starten is niet blijvend; een installer of opdracht starten misschien wel</nl></t>
+    <t><en># A cmd command from PowerShell: resolve the arguments and read it as a cmd line</en><nl># Een cmd-opdracht vanuit PowerShell: de argumenten uitwerken en het lezen als cmd-regel</nl></t>
+    <t><en># only creating an object</en><nl># alleen een object maken</nl></t>
+    <t><en># Fill in own variables (set NAME=value): they no longer exist when uninstalling</en><nl># Eigen variabelen invullen (set NAAM=waarde): die bestaan bij het verwijderen niet meer</nl></t>
+    <t><en># if ... ( command )  /  if ... command  -&gt; only read the command</en><nl># if ... ( opdracht )  /  if ... opdracht  -&gt; alleen de opdracht lezen</nl></t>
+    <t><en># Uninstall lines for a script, derived from its content. First line: origin with a checksum,</en><nl># Verwijderregels voor een script, afgeleid van de inhoud. Eerste regel: herkomst met een controlegetal,</nl></t>
+    <t><en># so the Builder can later see whether you changed the block yourself.</en><nl># zodat de Builder later kan zien of je het blok zelf hebt aangepast.</nl></t>
+    <t><en># Reverse order: first files, then the folders they were in</en><nl># Omgekeerde volgorde: eerst bestanden, dan de mappen waar ze in stonden</nl></t>
+    <t><en># If a line occurs more than once (e.g. a function that creates the same key twice), the first time</en><nl># Komt een regel vaker voor (bijv. een functie die dezelfde sleutel twee keer maakt), dan telt de eerste keer</nl></t>
+    <t><en># the script creates it counts: that one comes last in the reverse order.</en><nl># dat het script hem maakt: die komt in de omgekeerde volgorde als laatste.</nl></t>
+    <t><en># Is this block still exactly as the Builder derived it from the script?</en><nl># Is dit blok nog precies zoals de Builder het uit het script heeft afgeleid?</nl></t>
+    <t><en># English or Dutch</en><nl># Engels of Nederlands</nl></t>
+    <t><en># Uninstall lines that undo a component (not the main component). 'FILL IN' = the Builder doesn't know.</en><nl># Verwijderregels die een onderdeel terugdraaien (niet het hoofdonderdeel). 'VUL IN' = weet de Builder niet.</nl></t>
+    <t><en># 1) An uninstall script next to the script (same name + -uninstall/-verwijderen, or Uninstall-&lt;name&gt;)</en><nl># 1) Een verwijderscript naast het script (zelfde naam + -uninstall/-verwijderen, of Uninstall-&lt;naam&gt;)</nl></t>
+    <t><en># 2) A PowerShell script with a switch -Uninstall / -Remove / -Verwijderen</en><nl># 2) Een PowerShell-script met een schakelaar -Uninstall / -Remove / -Verwijderen</nl></t>
+    <t><en># 3) Read the script and derive what it creates</en><nl># 3) Het script lezen en afleiden wat het aanmaakt</nl></t>
+    <t><en># EXE: uninstall by name (MSI product code or own uninstaller)</en><nl># EXE: verwijderen op naam (MSI-productcode of eigen uninstaller)</nl></t>
+    <t><en># Uninstall steps for the extra components (not the main component), in reverse order of installing.</en><nl># Verwijderstappen voor de extra onderdelen (niet het hoofdonderdeel), in omgekeerde volgorde van installeren.</nl></t>
+    <t><en># Every block starts with 'rem Component: &lt;file&gt; undo' and runs until the next empty line.</en><nl># Elk blok begint met 'rem Component: &lt;bestand&gt; undo' en loopt tot de volgende lege regel.</nl></t>
+    <t><en># A block you changed yourself stays; a block that is not filled in yet or is still as the Builder derived it, is made again.</en><nl># Een blok dat je zelf hebt aangepast, blijft staan; een blok dat nog niet is ingevuld of nog is zoals de Builder het afleidde, wordt opnieuw gemaakt.</nl></t>
+    <t><en># Read and remove the existing blocks</en><nl># De bestaande blokken lezen en weghalen</nl></t>
+    <t><en># the empty line after it belongs to the block</en><nl># de lege regel erna hoort bij het blok</nl></t>
+    <t><en># Make again: not filled in yet (FILL IN, not derived) or still exactly as the Builder derived it from the script.</en><nl># Opnieuw maken: nog niet ingevuld (VUL IN, niet afgeleid) of nog precies zoals de Builder het uit het script afleidde.</nl></t>
+    <t><en># A block you changed yourself stays.</en><nl># Een blok dat je zelf hebt aangepast, blijft staan.</nl></t>
+    <t><en># Installed after the main component -&gt; undo first (before the uninstall line of the app);</en><nl># Na het hoofdonderdeel geïnstalleerd -&gt; eerst terugdraaien (voor de verwijderregel van de app);</nl></t>
+    <t><en># installed before it (e.g. a runtime) -&gt; afterwards (before the last 'exit /b').</en><nl># ervoor geïnstalleerd (bijv. een runtime) -&gt; daarna (voor de laatste 'exit /b').</nl></t>
+    <t><en># Place of the uninstall line of the app: the first line after the header that isn't rem/empty</en><nl># Plek van de verwijderregel van de app: de eerste regel na de kop die geen rem/leeg is</nl></t>
+    <t><en># Keep the uninstall steps in line with the copy steps: every file the installation puts somewhere,</en><nl># De verwijderstappen gelijk houden met de kopieerstappen: elk bestand dat de installatie ergens neerzet,</nl></t>
+    <t><en># is cleaned up again on uninstall (and the folder, if it is empty afterwards). Own lines stay.</en><nl># wordt bij verwijderen weer opgeruimd (en de map, als die daarna leeg is). Eigen regels blijven staan.</nl></t>
+    <t><en># first the uninstall steps for the extra components</en><nl># eerst de verwijderstappen voor de extra onderdelen</nl></t>
+    <t><en># Remove old cleanup blocks</en><nl># Oude opruimblokken weghalen</nl></t>
+    <t><en># New blocks from the copy steps</en><nl># Nieuwe blokken uit de kopieerstappen</nl></t>
+    <t><en># Copy lines in the extra steps (before and after): those of the Builder (copy /Y "x" "folder\") and own copy/xcopy lines</en><nl># Kopieerregels in de extra stappen (voor en na): die van de Builder (copy /Y "x" "map\") en eigen copy/xcopy-regels</nl></t>
+    <t><en># Put it before the last 'exit /b' (the exit code of the uninstall then still applies), otherwise at the end</en><nl># Zet het voor de laatste 'exit /b' (de exitcode van het verwijderen geldt dan nog), anders aan het eind</nl></t>
+    <t><en># Copies a file to the app folder; if it is already there (same file), do nothing</en><nl># Kopieert een bestand naar de app-map; staat het er al (hetzelfde bestand), dan niets doen</nl></t>
+    <t><en># Removes the block "rem File: &lt;name&gt; copy to ..." (plus the md and copy line) from the extra steps</en><nl># Haalt het blok "rem File: &lt;naam&gt; copy to ..." (plus de md- en copy-regel) uit de extra stappen</nl></t>
+    <t><en># Puts a copy step in "Extra steps after the components" (replaces an earlier step for the same file)</en><nl># Zet een kopieerstap in "Extra stappen na de onderdelen" (vervangt een eerdere stap voor hetzelfde bestand)</nl></t>
+    <t><en># Choices from JSON (PSCustomObject) back to hashtables</en><nl># Keuzes uit JSON (PSCustomObject) terug naar hashtables</nl></t>
+    <t><en># Window to choose settings from an ADMX. Saves them as &lt;name&gt;-settings.reg (component) in the app folder,</en><nl># Venster om instellingen uit een ADMX te kiezen. Slaat ze op als &lt;naam&gt;-settings.reg (onderdeel) in de app-map,</nl></t>
+    <t><en># with the ADMX, ADML and the choices in the subfolder _admx (so you can later continue where you left off).</en><nl># met de ADMX, ADML en de keuzes in de submap _admx (zodat je later verder kunt waar je gebleven was).</nl></t>
+    <t><en># Keep the fields of the shown setting in the choices</en><nl># De velden van de getoonde instelling bewaren in de keuzes</nl></t>
+    <t><en># Preview of the registry values of the shown setting</en><nl># Voorbeeld van de registerwaarden van de getoonde instelling</nl></t>
+    <t><en># Fill the list on the left again (search / only chosen)</en><nl># De lijst links opnieuw vullen (zoeken / alleen gekozen)</nl></t>
+    <t><en># don't save while building up</en><nl># niet opslaan tijdens het opbouwen</nl></t>
+    <t><en># Required fields of enabled settings filled in?</en><nl># Verplichte velden van ingeschakelde instellingen ingevuld?</nl></t>
+    <t><en># An app from a version before 1.3 already has &lt;name&gt;-instellingen.reg as a component: keep that name</en><nl># Een app van een versie voor 1.3 heeft al &lt;naam&gt;-instellingen.reg als onderdeel: die naam houden</nl></t>
+    <t><en># Keep the ADMX and ADML with the app (not in the package for the laptop; but in the source of every build)</en><nl># De ADMX en ADML bij de app bewaren (niet in het pakket voor de laptop; wel in de bron van elke build)</nl></t>
+    <t><en># Nothing chosen anymore: remove the registry file and the component</en><nl># Niets meer gekozen: het registerbestand en het onderdeel weghalen</nl></t>
+    <t><en># Install the settings after the app: put the component after the main component</en><nl># De instellingen na de app installeren: het onderdeel na het hoofdonderdeel zetten</nl></t>
+    <t><en># Make the uninstall steps for this file again (the values may have changed)</en><nl># De verwijderstappen voor dit bestand opnieuw maken (de waarden kunnen veranderd zijn)</nl></t>
+    <t><en># ADMX files of this app whose choices are saved (in _admx): Base, AdmxPath, File, Count</en><nl># ADMX-bestanden van deze app waarvan de keuzes zijn opgeslagen (in _admx): Base, AdmxPath, File, Count</nl></t>
+    <t><en># Choose an (other) ADMX and open its settings</en><nl># Een (andere) ADMX kiezen en de instellingen ervan openen</nl></t>
+    <t><en># Button 'Settings from ADMX...': edit settings already chosen, or import an (other) ADMX</en><nl># Knop 'Instellingen uit ADMX...': al gekozen instellingen bewerken, of een (andere) ADMX importeren</nl></t>
+    <t><en># Is this row the registry file from an ADMX (&lt;name&gt;-settings.reg)? Then the saved ADMX, otherwise $null</en><nl># Is deze rij het registerbestand uit een ADMX (&lt;naam&gt;-settings.reg)? Dan de opgeslagen ADMX, anders $null</nl></t>
+    <t><en># Asks what should happen with an added file. Returns @{ Action; Target; All }, or $null for Skip.</en><nl># Vraagt wat er moet gebeuren met een toegevoegd bestand. Geeft @{ Action; Target; All } terug, of $null bij Overslaan.</nl></t>
+    <t><en># Small window to edit _Kit\DefaultTexts.psd1 (applies to all apps)</en><nl># Klein venster om _Kit\DefaultTexts.psd1 te bewerken (geldt voor alle apps)</nl></t>
+    <t><en># For an MSI fill in the detection: the uninstall key of the product code, DisplayVersion, at least the ProductVersion</en><nl># Bij een MSI de detectie invullen: de verwijdersleutel van de productcode, DisplayVersion, minimaal de ProductVersion</nl></t>
+    <t><en># empty = the version of the package (= ProductVersion from the MSI)</en><nl># leeg = de versie van het pakket (= ProductVersion uit de MSI)</nl></t>
+    <t><en># empty = default colour</en><nl># leeg = standaardkleur</nl></t>
+    <t><en># other app: determine the start folder again</en><nl># andere app: de startmap opnieuw bepalen</nl></t>
+    <t><en># Language on the laptop (older apps without Language: Dutch)</en><nl># Taal op de laptop (oudere apps zonder Language: Nederlands)</nl></t>
+    <t><en># Components and extra steps</en><nl># Onderdelen en extra stappen</nl></t>
+    <t><en># Create automatically only if there are components (or for a new app from the template);</en><nl># Alleen automatisch maken als er onderdelen zijn (of bij een nieuwe app uit het sjabloon);</nl></t>
+    <t><en># an install-app.cmd written by hand without components is never overwritten.</en><nl># een met de hand geschreven install-app.cmd zonder onderdelen wordt nooit overschreven.</nl></t>
+    <t><en># Main installer: the main component, otherwise the largest .exe/.msi in the folder</en><nl># Hoofdinstaller: het hoofdonderdeel, anders de grootste .exe/.msi in de map</nl></t>
+    <t><en># Without -Data: what is in the form now. With -Data: an earlier built version.</en><nl># Zonder -Data: wat nu in het formulier staat. Met -Data: een eerder gebouwde versie.</nl></t>
+    <t><en># Texts in the previews in the language of the app (Language on the laptop), just like on the laptop</en><nl># Teksten in de voorbeelden in de taal van de app (Taal op de laptop), net als op de laptop</nl></t>
+    <t><en># {Minutes} = warning time before the restart</en><nl># {Minutes} = waarschuwingstijd voor de herstart</nl></t>
+    <t><en># The popup as on the laptop: AppUI.ps1 in the language of the app</en><nl># De popup zoals op de laptop: AppUI.ps1 in de taal van de app</nl></t>
+    <t><en># Read while the build script is still writing to the file (ReadAllText would refuse then)</en><nl># Lezen terwijl het bouwscript nog naar het bestand schrijft (ReadAllText zou dan weigeren)</nl></t>
+    <t><en># For building: package folder required; if it doesn't exist yet, offer to create it</en><nl># Voor het bouwen: pakketmap verplicht; bestaat hij nog niet, dan aanbieden hem te maken</nl></t>
+    <t><en># In the kit's Output folder: the build script creates Output\&lt;AppId&gt;\&lt;version&gt; itself; create nothing here</en><nl># In de Output-map van de kit: het bouwscript maakt Output\&lt;AppId&gt;\&lt;versie&gt; zelf; hier niets maken</nl></t>
+    <t><en># Drive or network share reachable? (I:\ or \\server\share)</en><nl># Schijf of netwerkshare bereikbaar? (I:\ of \\server\share)</nl></t>
+    <t><en># Hold the handle: otherwise Windows PowerShell 5.1 gives no ExitCode afterwards</en><nl># De handle vasthouden: anders geeft Windows PowerShell 5.1 achteraf geen ExitCode</nl></t>
+    <t><en>#region Events</en><nl>#region Gebeurtenissen</nl></t>
+    <t><en># Template in the language of this Builder (translated with Language\Translate.ps1)</en><nl># Sjabloon in de taal van deze Builder (vertaald met Language\Translate.ps1)</nl></t>
+    <t><en># Tab 1: the installer of the app itself = the main component</en><nl># Tabblad 1: de installer van de app zelf = het hoofdonderdeel</nl></t>
+    <t><en># starting point for 'Browse...' at 'Save package to'</en><nl># startpunt voor 'Kiezen...' bij 'Pakket opslaan in'</nl></t>
+    <t><en># Previous installer (old main component) and loose installers that aren't components: clean up?</en><nl># Vorige installer (oud hoofdonderdeel) en losse installers die geen onderdeel zijn: opruimen?</nl></t>
+    <t><en># Save package to: does it still match the folder of this installer? With an update it often still points to the previous version.</en><nl># Pakket opslaan in: past het nog bij de map van deze installer? Bij een update wijst het vaak nog naar de vorige versie.</nl></t>
+    <t><en># Files (not a component): only the target folder of a copy file can be changed</en><nl># Bestanden (geen onderdeel): alleen de doelmap van een kopieerbestand is aan te passen</nl></t>
+    <t><en># Registry file from an ADMX: don't change it in the table, double-click opens the settings</en><nl># Registerbestand uit een ADMX: niet in de tabel aanpassen, dubbelklikken opent de instellingen</nl></t>
+    <t><en># Double-click on &lt;name&gt;-settings.reg: open and edit the chosen ADMX settings</en><nl># Dubbelklik op &lt;naam&gt;-settings.reg: de gekozen ADMX-instellingen openen en bewerken</nl></t>
+    <t><en># Only for a double-click on a row (not on the header or the scrollbar)</en><nl># Alleen bij een dubbelklik op een rij (niet op de kop of de schuifbalk)</nl></t>
+    <t><en># After changing a cell (parameters, exit codes, main) update the preview</en><nl># Na het wijzigen van een cel (parameters, exitcodes, hoofd) het voorbeeld bijwerken</nl></t>
+    <t><en># Only one main component at a time</en><nl># Maar één hoofdonderdeel tegelijk</nl></t>
+    <t><en># Keep the original, so you can make a sharper version later (also goes into the version history)</en><nl># Het origineel bewaren, zodat je later een scherpere versie kunt maken (gaat ook mee in de versiegeschiedenis)</nl></t>
+    <t><en># ADMX: choose settings</en><nl># ADMX: instellingen kiezen</nl></t>
+    <t><en># "The same for all files" doesn't apply to "component" for a file that isn't an installer</en><nl># "Hetzelfde voor alle bestanden" geldt niet voor "onderdeel" bij een bestand dat geen installer is</nl></t>
+    <t><en># New components before the main component (usually a preparation, like a runtime)</en><nl># Nieuwe onderdelen voor het hoofdonderdeel (meestal een voorbereiding, zoals een runtime)</nl></t>
+    <t><en># Take a file (not a component) out of the package, with its copy and cleanup step</en><nl># Een bestand (geen onderdeel) uit het pakket halen, met zijn kopieer- en opruimstap</nl></t>
+    <t><en># Modern Windows folder picker (like in Explorer: address bar to type or paste a path, quick access on the left).</en><nl># Moderne Windows-mapkiezer (zoals in Verkenner: adresbalk om een pad te typen of te plakken, snelle toegang links).</nl></t>
+    <t><en># The old FolderBrowserDialog (tree view) is only the fallback if this doesn't work.</en><nl># De oude FolderBrowserDialog (boomweergave) is alleen de reserve als dit niet werkt.</nl></t>
+    <t><en># Returns the chosen path, or $null on Cancel</en><nl># Geeft het gekozen pad terug, of $null bij Annuleren</nl></t>
+    <t><en># Starting point: the version folder of the installer just chosen, otherwise the current folder, otherwise the default folder</en><nl># Startpunt: de versiemap van de net gekozen installer, anders de huidige map, anders de standaardmap</nl></t>
+    <t><en># Chosen version folder -&gt; &lt;version folder&gt;\intune-package (PackageSubfolder in _Kit\Settings.psd1)</en><nl># Gekozen versiemap -&gt; &lt;versiemap&gt;\intune-package (PackageSubfolder in _Kit\Settings.psd1)</nl></t>
+    <t><en># In the kit's Output folder the layout is fixed: Output\&lt;AppId&gt;\&lt;version&gt;. No \intune-package after it.</en><nl># In de Output-map van de kit ligt de indeling vast: Output\&lt;AppId&gt;\&lt;versie&gt;. Geen \intune-package erachter.</nl></t>
+    <t><en># Explanation below 'Save package to', matching the chosen folder</en><nl># Uitleg onder 'Pakket opslaan in', passend bij de gekozen map</nl></t>
+    <t><en># Choose another language: remember it and start the Builder again in that language</en><nl># Een andere taal kiezen: onthouden en de Builder opnieuw starten in die taal</nl></t>
+    <t><en># first save the open app</en><nl># eerst de open app opslaan</nl></t>
+    <t><en># Other language on the laptop: default texts (grey below the fields) and previews in that language</en><nl># Andere taal op de laptop: standaardteksten (grijs onder de velden) en voorbeelden in die taal</nl></t>
+    <t><en># Update the kit from GitHub: Update-Kit.ps1 in its own window, the Builder closes and starts again afterwards</en><nl># De kit bijwerken vanaf GitHub: Update-Kit.ps1 in een eigen venster, de Builder sluit en start daarna opnieuw</nl></t>
+    <t><en># Prepare a full copy of this build (settings, texts, steps, installers) as the working version</en><nl># Een volledige kopie van deze build (instellingen, teksten, stappen, installers) klaarzetten als werkversie</nl></t>
+    <t><en># Run the detection script here (64-bit PowerShell, like Intune) and show the result</en><nl># Het detectiescript hier draaien (64-bit PowerShell, zoals Intune) en het resultaat tonen</nl></t>
+    <t><en># 1. The script that goes to Intune: that decides whether the app is found</en><nl># 1. Het script dat naar Intune gaat: dat bepaalt of de app gevonden wordt</nl></t>
+    <t><en># explanation on the error output; Intune never sets this</en><nl># uitleg via de foutuitvoer; Intune zet dit nooit</nl></t>
+    <t><en># 2. The explain script: the same check, with the reason</en><nl># 2. Het uitlegscript: dezelfde controle, met de reden</nl></t>
+    <t><en># Previous / Next: through all tabs (Basics to Result)</en><nl># Vorige / Volgende: door alle tabbladen (Basis tot Resultaat)</nl></t>
+    <t><en># Choose the default folder for installers and save it in _Kit\Settings.psd1</en><nl># De standaardmap voor installers kiezen en opslaan in _Kit\Settings.psd1</nl></t>
+    <t><en># New version of the kit on GitHub? Ask in the background (at most once a day), so the Builder doesn't wait.</en><nl># Nieuwe versie van de kit op GitHub? Op de achtergrond vragen (hooguit één keer per dag), zodat de Builder niet wacht.</nl></t>
+    <t><en># &gt;0 if A is newer than B</en><nl># &gt;0 als A nieuwer is dan B</nl></t>
+    <t><en># Already asked today? Then use the answer from then</en><nl># Vandaag al gevraagd? Gebruik dan het antwoord van toen</nl></t>
+    <t><en># no internet or no release: simply show nothing</en><nl># geen internet of geen release: gewoon niets tonen</nl></t>
+    <t><en># First start: default folder for installers not set yet? Ask once per user.</en><nl># Eerste start: standaardmap voor installers nog niet ingesteld? Eén keer per gebruiker vragen.</nl></t>
+    <t><en># AppUpdateKit - settings for this kit (apply to all apps). Edit with Notepad.</en><nl># AppUpdateKit - instellingen voor deze kit (gelden voor alle apps). Bewerken met Kladblok.</nl></t>
+    <t><en># Folder where the "Browse..." window opens by default when choosing an installer.</en><nl># Map waar het venster "Kiezen..." standaard opent bij het kiezen van een installer.</nl></t>
+    <t><en># Empty or not reachable = the folder Windows used last.</en><nl># Leeg of niet bereikbaar = de map die Windows het laatst gebruikte.</nl></t>
+    <t><en># If you choose the version folder at 'Save package to', the Builder adds this subfolder:</en><nl># Kies je bij 'Pakket opslaan in' de versiemap, dan zet de Builder deze submap erachter:</nl></t>
+    <t><en># Empty = the chosen folder itself.</en><nl># Leeg = de gekozen map zelf.</nl></t>
   </comments>
   <kit>
     <t><en>'An update is available'</en><nl>'Er is een update beschikbaar'</nl></t>
@@ -1548,5 +1870,9 @@
     <en>set APP_EXITCODE=%ERRORLEVEL%</en>
     <en>set INSTALL_EXITCODE=%ERRORLEVEL%</en>
     <en>set UNINSTALL_EXITCODE=%ERRORLEVEL%</en>
+    <en># &lt;decimal value="1"/&gt;, &lt;longDecimal value=".."/&gt;, &lt;string&gt;..&lt;/string&gt;, &lt;delete/&gt;  -&gt;  @{ Type; Data }</en>
+    <en># &lt;enabledList defaultKey=".."&gt;&lt;item key=".." valueName=".."&gt;&lt;value&gt;..&lt;/value&gt;&lt;/item&gt;&lt;/enabledList&gt;</en>
+    <en>start "" powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0AppUpdateKit-Builder.ps1"</en>
+    <en>'NullsoftInst|Nullsoft Install System'</en>
   </keep>
 </language>

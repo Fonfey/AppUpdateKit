@@ -6,6 +6,23 @@ All notable changes to AppUpdateKit. Versions follow [semantic versioning](https
 
 After updating the kit, rebuild an app to get the new kit version into its package.
 
+## [1.3.2] - 2026-12-28
+
+### Fixed
+- **PowerShell installer (`Install.ps1`): notifications and restart.** Since 1.3.0 the kit scripts were started without their parameters. The notifications during and after the installation appeared as a plain notification with only the app name, and the restart step never got the exit code of the installer: with exit code 3010 or 1641 the kit showed no restart prompt and gave Intune 0, so Intune didn't know a restart was needed. Rebuild the app and upload the new `Install.ps1`. The Command line installer (`install.cmd`) was not affected.
+
+- **Builder: removing a component** while the installation steps are written by hand left `install-app.cmd` starting the removed file, and the package could then not be built. The Builder now says so when you remove it, and checks it when saving.
+- **Builder: driver installers.** A loose "NSIS" in a file no longer makes it an NSIS installer with `/S`. Next to a driver (`.inf`) the Builder warns that the file is probably a setup wizard and points to pnputil.
+- **Test on this PC (registry detection):** a key that your own account may not read was reported as "does not exist". The test now says that you have no access and that Intune (as SYSTEM) can usually read it. For a driver key under `DriverDatabase` it explains that Windows stores drivers as `oem<number>.inf`.
+- **`Install.ps1` log:** the switches are logged with their real names (`NoProcessCheck`, `NoPopup`, `Silent`).
+
+### Added
+- **Change use...** (tab 2): choose again what happens with one or more files: install as a component, copy to a folder on the laptop or only include in the package. Until now you had to remove and add a file again. The table also allows selecting several rows.
+- Files that aren't installers (documentation, driver files, configuration) are now *only included in the package* by default when you add them, instead of copied to `%ProgramData%`.
+- A warning when you add a file with two extensions (e.g. `Install.cmd.cmd`, when Explorer hides extensions).
+- **Drivers** section in README and LEESMIJ: install a printer or device driver with pnputil, detect it in the driver store and remove it.
+- **Popup and checks in the Builder** (tab 4): checkboxes for *No popup* (install right away, the notifications stay), *Completely silent* (no popup and no notifications) and *Don't check whether the app is open*. They are saved in `app.psd1` (`NoPopup`, `Silent`, `NoProcessCheck`) and become the defaults of the switches at the top of `Install.ps1`, so you no longer have to change `Install.ps1` by hand in Intune. For the Command line installer, `Intune-settings.txt` shows the install command with the matching parameters. With *Don't check whether the app is open*, `Intune\Requirement.ps1` doesn't check the processes either.
+
 ## [1.3.1] - 2026-10-28
 
 ### Fixed

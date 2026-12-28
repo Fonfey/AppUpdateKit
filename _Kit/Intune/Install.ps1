@@ -17,10 +17,10 @@
 # =============================================================================
 #  1. SWITCHES  ($true = on)
 # =============================================================================
-$NoProcessCheck = $false   # don't check whether the app is open
+$NoProcessCheck = {{NO_PROCESS_CHECK}}   # don't check whether the app is open
                             #   then also use Requirement-NoProcessCheck.ps1 in Intune
-$NoPopup       = $false   # no popup, install right away (notifications bottom right stay)
-$Silent            = $false   # no popup and no notifications
+$NoPopup       = {{NO_POPUP}}   # no popup, install right away (notifications bottom right stay)
+$Silent            = {{SILENT}}   # no popup and no notifications
 
 # Own switches for the steps below (available in the cmd lines as APP_<NAME>)
 $Switches = @{
@@ -100,13 +100,13 @@ $ps0 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe
 & $ps0 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PackageDir 'Test-AppInstalled.ps1') | Out-Null
 $env:APPKIT_NEWINSTALL = if ($LASTEXITCODE -ne 0) { '1' } else { '0' }
 
-$switchesOn = @(@{ GeenProcescheck = $NoProcessCheck; GeenPopup = $NoPopup; Stil = $Silent }.GetEnumerator() | Where-Object { $_.Value } | ForEach-Object { $_.Key }) +
+$switchesOn = @(@{ NoProcessCheck = $NoProcessCheck; NoPopup = $NoPopup; Silent = $Silent }.GetEnumerator() | Where-Object { $_.Value } | ForEach-Object { $_.Key }) +
        @($Switches.Keys | Where-Object { $Switches[$_] })
 if ($switchesOn) { Write-InstallLog "Switches on: $($switchesOn -join ', ')" }
 
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 function Invoke-KitScript([string]$name, [string[]]$ScriptArgs = @()) {
-    & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PackageDir $name) @Argumenten | Out-Null
+    & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PackageDir $name) @ScriptArgs | Out-Null
     return $LASTEXITCODE
 }
 

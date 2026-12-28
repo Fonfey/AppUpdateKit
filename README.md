@@ -62,6 +62,24 @@ Intune ──► Requirement.ps1 ──► Install.ps1 (PowerShell script instal
 
 Everything that is the same for every app lives in `_Kit\`: the popups, the postpone logic, the restart prompt and the Intune scripts. Each app only needs an `app.psd1` file and its installers. If you change something in `_Kit\` and rebuild, every app gets the change.
 
+## Drivers (printers and other devices)
+
+A driver is not an app with an installer: it is an `.inf` file with `.cat` files and usually subfolders. The vendor's wizard (e.g. Zebra's `PrnInst.exe`) often ignores silent switches. Install the driver with Windows' own **pnputil** instead:
+
+1. Extract the driver and put **the whole folder** in the app folder: the `.inf`, the `.cat` files and the subfolders. Subfolders go into the package by themselves. When you add loose files, choose *Only include in the package*.
+2. Add an `Install-Driver.cmd` as the main component, with exit codes `0 3010`:
+   ```bat
+   @echo off
+   pnputil /add-driver "%~dp0MyDriver.inf" /install
+   set RC=%ERRORLEVEL%
+   rem 259 = no connected device uses it right now: that's fine
+   if "%RC%"=="259" exit /b 0
+   exit /b %RC%
+   ```
+3. **Detection:** use an own detection script that looks in `%windir%\System32\DriverStore\FileRepository\<name>.inf_*` and compares `DriverVer` in the `.inf`. Registry keys under `DriverDatabase` don't work: Windows stores a driver there as `oem<number>.inf`. LEESMIJ.md has a ready-made script.
+4. **Uninstall:** remove it with `pnputil /delete-driver <oemNN.inf> /uninstall`, for example via `Get-WindowsDriver -Online` filtered on `OriginalFileName`.
+5. On tab 4, tick *Completely silent* and *Don't check whether the app is open*.
+
 ## Quick start
 
 1. **Get the kit.**

@@ -399,7 +399,12 @@ function ConvertTo-Psd1Text
         "    OnlyUpdateExisting = $bool"
         "    InstallDuringSetup = $(if ($d.InstallDuringSetup -eq $false) { '$false' } else { '$true' })   # `$true = install right away on new laptops (Autopilot), without popup"
         ''
-        '    # ---------- 4. Postpone ----------'
+        '    # ---------- 4. Popup and checks ----------'
+        "    NoPopup        = $(if ($d.NoPopup -eq $true) { '$true' } else { '$false' })   # `$true = no popup, install right away (notifications stay)"
+        "    Silent         = $(if ($d.Silent -eq $true) { '$true' } else { '$false' })   # `$true = no popup and no notifications"
+        "    NoProcessCheck = $(if ($d.NoProcessCheck -eq $true) { '$true' } else { '$false' })   # `$true = don't check whether the app is open"
+        ''
+        '    # ---------- 4a. Postpone ----------'
         "    MaxPostpones          = $([int]$d.MaxPostpones)"
         "    PostponeHours         = $([int]$d.PostponeHours)"
         "    ConsentTimeoutMinutes = $([int]$d.ConsentTimeoutMinutes)"
@@ -543,9 +548,10 @@ function Get-InstallerInfo
     }
     catch { }
 
-    if ($text -match 'Nullsoft|NSIS')
+    # Marks of the installer program itself (a loose 'NSIS' also occurs in other files)
+    if ($text -match 'NullsoftInst|Nullsoft Install System')
     {
-        $info.Kind = 'NSIS'; $info.Args = '/S'; $info.Note = 'NSIS-installer: /S = stil.'
+        $info.Kind = 'NSIS'; $info.Args = '/S'; $info.Note = 'NSIS installer: /S = silent.'
     }
     elseif ($text -match 'Inno Setup')
     {
@@ -562,6 +568,11 @@ function Get-InstallerInfo
     else
     {
         $info.Note = 'Type not recognised: check the silent switches with the vendor.'
+    }
+    # Next to a driver (.inf) this is usually the vendor's wizard: it often ignores silent switches
+    if ($info.Kind -ne 'MSI' -and @(Get-ChildItem -LiteralPath (Split-Path $Path -Parent) -Filter *.inf -File -ErrorAction SilentlyContinue).Count)
+    {
+        $info.Note += ' There is a driver (.inf) next to this file: this is probably a setup wizard. For a driver, install the .inf itself with pnputil /add-driver (see README, Drivers).'
     }
     return $info
 }
@@ -936,6 +947,8 @@ function Get-VersionDetails
         "Tijdvenster          : $(Get-WindowText $d)"
         "Idle                 : $(if ([int]("0$($d.IdleMinutes)") -gt 0) { "install right away after $($d.IdleMinutes) minutes idle or locked" } else { 'off' })"
         "Autopilot            : $(if ($d.InstallDuringSetup -eq $false) { 'skip, the app comes after setup' } else { 'install right away, without popup' })"
+        "Popup                : $(if ($d.Silent -eq $true) { 'none, and no notifications (silent)' } elseif ($d.NoPopup -eq $true) { 'none, install right away (notifications stay)' } else { 'yes' })"
+        "App open             : $(if ($d.NoProcessCheck -eq $true) { 'not checked' } else { 'install waits until the app is closed' })"
         "Restart              : $(switch ($d.RestartMode) { 'IfNeeded' { "only when the installer asks for it; Later = $($d.RestartReminderMinutes) min, forced after $(if ([int]("0$($d.RestartDeadlineHours)")) { "$($d.RestartDeadlineHours) hours" } else { 'never' })" } 'Always' { "always; Later = $($d.RestartReminderMinutes) min, forced after $(if ([int]("0$($d.RestartDeadlineHours)")) { "$($d.RestartDeadlineHours) hours" } else { 'never' })" } default { 'no prompt' } })"
         "Uninstall            : $(if ($d.UninstallNotify -eq $true) { 'with notifications' } else { 'without notifications' })"
         "Nobody signed in     : $(if ($d.NoUserAction -eq 'Wait') { 'wait until someone signs in' } else { 'install right away' })"
@@ -1016,6 +1029,9 @@ function Compare-AppData
     if ((@($Old.Processes) -join ',') -ne (@($New.Processes) -join ',')) { $diff += "Processen: $(@($Old.Processes) -join ', ')  ->  $(@($New.Processes) -join ', ')" }
     if ([bool]$Old.OnlyUpdateExisting -ne [bool]$New.OnlyUpdateExisting) { $diff += 'Who gets the update: changed' }
     if (($Old.InstallDuringSetup -ne $false) -ne ($New.InstallDuringSetup -ne $false)) { $diff += "Install during Autopilot: $(if ($New.InstallDuringSetup -ne $false) { 'on' } else { 'off' })" }
+    if (($Old.NoPopup -eq $true) -ne ($New.NoPopup -eq $true)) { $diff += "No popup: $(if ($New.NoPopup -eq $true) { 'on' } else { 'off' })" }
+    if (($Old.Silent -eq $true) -ne ($New.Silent -eq $true)) { $diff += "Completely silent: $(if ($New.Silent -eq $true) { 'on' } else { 'off' })" }
+    if (($Old.NoProcessCheck -eq $true) -ne ($New.NoProcessCheck -eq $true)) { $diff += "Check whether the app is open: $(if ($New.NoProcessCheck -eq $true) { 'off' } else { 'on' })" }
     $fmt = { param($list) (@($list | Where-Object { $_ } | ForEach-Object { "$($_.File)|$($_.Args)|$($_.Codes)|$([bool]$_.Main)" }) -join ';') }
     if ((& $fmt $Old.Components) -ne (& $fmt $New.Components))
     {
@@ -2108,7 +2124,7 @@ $xamlText = @'
                 <Label Content="Components and files"/>
                 <TextBlock Style="{StaticResource Hint}" Text="Everything that goes into the package. Components are installed in this order, each with its own parameters and the exit codes that count as success (double-click to change). If a component fails, the installation stops. The main component is the app itself (used for uninstalling). For a file that is copied, you change the target folder in the same column."/>
                 <DataGrid Name="DgComponents" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
-                          CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column" SelectionMode="Single"
+                          CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column" SelectionMode="Extended"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E6E9EE" Height="230" Margin="0,4,0,10"
                           Background="White" BorderBrush="#D5DAE1" RowHeight="34">
                   <DataGrid.RowStyle>
@@ -2144,6 +2160,7 @@ $xamlText = @'
                 <WrapPanel>
                   <Button Name="BtnCompAdd" Content="Add..." Margin="0,0,8,6" Style="{StaticResource Primary}"/>
                   <Button Name="BtnCompRemove" Content="Remove" Margin="0,0,8,6"/>
+                  <Button Name="BtnCompChange" Content="Change use..." Margin="0,0,8,6" ToolTip="Choose again what the installation does with the selected files: install, copy to a folder or only include"/>
                   <Button Name="BtnCompUp" Content="Up" Margin="0,0,8,6"/>
                   <Button Name="BtnCompDown" Content="Down" Margin="0,0,8,6"/>
                   <Button Name="BtnOpenAppFolder" Content="Open folder" Margin="0,0,8,6"/>
@@ -2235,6 +2252,15 @@ $xamlText = @'
       <TabItem Header="4. Postpone">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="12">
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <TextBlock Text="Popup and checks" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <CheckBox Name="ChkNoPopup" Content="No popup: install right away (the notifications bottom right stay)"/>
+                <CheckBox Name="ChkSilent" Content="Completely silent: no popup and no notifications" Margin="0,6,0,0"/>
+                <CheckBox Name="ChkNoProcessCheck" Content="Don't check whether the app is open" Margin="0,6,0,0"/>
+                <TextBlock Name="TxtPopupHint" Style="{StaticResource Hint}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -2615,12 +2641,30 @@ function Update-InstallPreview
     try { Sync-UninstallCleanup } catch { Write-BuilderError $_ }
 }
 
-function Confirm-AutoSteps
+function Get-MissingStepFiles([string]$Text)
+{
+    # Files that the installation steps start (in quotes, e.g. "setup.exe") but that are not in the app folder.
+    # Same check as Build-Package.ps1, so you see it when saving and not only when building.
+    $dir = Get-AppFolder
+    if (-not $dir -or -not "$Text".Trim()) { return @() }
+    $active = ("$Text" -split "`r?`n" | Where-Object { $_ -notmatch '^\s*(rem|::)' }) -join "`n"
+    $missing = @()
+    foreach ($m in [regex]::Matches($active, '"([^"\\/:%]+\.(exe|msi|msp|ps1|cmd|bat|reg))"', 'IgnoreCase'))
+    {
+        $f = $m.Groups[1].Value
+        if ($missing -notcontains $f -and -not (Test-Path -LiteralPath (Join-Path $dir $f))) { $missing += $f }
+    }
+    return @($missing | ForEach-Object { "The installation steps (tab 2) still start '$_', but that file is not in the app folder. Turn on 'Create installation steps automatically from the components', or remove that line from the steps." })
+}
+
+function Confirm-AutoSteps([string]$Removed = '')
 {
     # Components changed while the installation steps were written by hand: then install-app.cmd doesn't change along
     if ($ui.ChkAutoSteps.IsChecked) { return }
-    $q = "The installation steps are now written by hand ('Create installation steps automatically from the components' is off), so install-app.cmd doesn't change along with the components.`n`nTurn on automatic creation? Your own text is then replaced by the steps from the components."
-    if ([System.Windows.MessageBox]::Show($q, 'Installatiestappen', 'YesNo', 'Question') -eq 'Yes')
+    $q = "The installation steps are now written by hand ('Create installation steps automatically from the components' is off), so install-app.cmd doesn't change along with the components."
+    if ($Removed -and $ui.TxtInstallCmd.Text -match [regex]::Escape($Removed)) { $q += "`n`nThe steps still start $Removed. If you keep them, the package can't be built until you remove that line yourself." }
+    $q += "`n`nTurn on automatic creation? Your own text is then replaced by the steps from the components."
+    if ([System.Windows.MessageBox]::Show($q, 'Installation steps', 'YesNo', 'Question') -eq 'Yes')
     {
         $ui.ChkAutoSteps.IsChecked = $true
         Update-InstallPreview
@@ -4315,9 +4359,10 @@ function Get-AdmxForRow($Row)
     return (@(Get-SavedAdmx) | Where-Object { $_.Base -eq $base } | Select-Object -First 1)
 }
 
-function Show-FileActionDialog([string]$Name, [int]$Others)
+function Show-FileActionDialog([string]$Name, [int]$Others, [string]$Current = '', [string]$CurrentTarget = '')
 {
     # Asks what should happen with an added file. Returns @{ Action; Target; All }, or $null for Skip.
+    # With -Current (Component, CopyTo or KeepOnly): change the use of a file that is already in the app folder.
     [xml]$x = $FileActionXaml.Replace('<!--THEME-->', $ThemeXaml)
     $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $x))
     $w.Owner = $Window; $w.Icon = $Window.Icon
@@ -4327,9 +4372,16 @@ function Show-FileActionDialog([string]$Name, [int]$Others)
     $isInstaller = Test-InstallerFile $Name
     $f.OptComp.IsEnabled = $isInstaller
     if (-not $isInstaller) { $f.OptComp.Content = 'Install as a component (only for .exe, .msi, .msp, .ps1, .cmd, .bat and .reg)' }
-    if ([System.IO.Path]::GetExtension($Name).ToLower() -in @('.exe', '.msi', '.msp')) { $f.OptComp.IsChecked = $true } else { $f.OptCopy.IsChecked = $true }
+    # Installers become a component; other files (documentation, driver files, configuration) only go along in the package
+    switch ($(if ($Current) { $Current } elseif ([System.IO.Path]::GetExtension($Name).ToLower() -in @('.exe', '.msi', '.msp')) { 'Component' } else { 'KeepOnly' }))
+    {
+        'Component' { if ($isInstaller) { $f.OptComp.IsChecked = $true } else { $f.OptKeep.IsChecked = $true } }
+        'CopyTo'    { $f.OptCopy.IsChecked = $true }
+        default     { $f.OptKeep.IsChecked = $true }
+    }
     $appName = if ($ui.TxtAppName.Text.Trim()) { $ui.TxtAppName.Text.Trim() } else { "$script:CurrentApp" }
-    $f.TxtTarget.Text = "%ProgramData%\$appName"
+    $f.TxtTarget.Text = if ($CurrentTarget) { $CurrentTarget } else { "%ProgramData%\$appName" }
+    if ($Current) { $f.BtnOk.Content = 'Apply'; $f.BtnCancel.Content = 'Cancel'; $w.Title = 'Change use' }
     $f.TxtTarget.IsEnabled = [bool]$f.OptCopy.IsChecked
     $f.OptCopy.Add_Checked({ $f.TxtTarget.IsEnabled = $true })
     $f.OptCopy.Add_Unchecked({ $f.TxtTarget.IsEnabled = $false })
@@ -4564,6 +4616,20 @@ function Set-DetectionFromMsi($Info)
     $ui.TxtDetectResult.Text = "  Detection filled in from the MSI (product code $($Info.ProductCode)). Click Test on this PC if this version is already installed here."
 }
 
+function Update-PopupPanel
+{
+    # Completely silent includes "no popup"; the postpone settings only apply when there is a popup
+    if ($ui.ChkSilent.IsChecked) { $ui.ChkNoPopup.IsChecked = $true }
+    $ui.ChkNoPopup.IsEnabled = -not $ui.ChkSilent.IsChecked
+    $popup = -not $ui.ChkNoPopup.IsChecked
+    $hint = @()
+    if (-not $popup) { $hint += 'The user can''t postpone: the installation starts as soon as Intune runs it (within the time window). The postpone settings below don''t apply then.' }
+    if ($ui.ChkSilent.IsChecked) { $hint += 'No restart prompt either: choose a restart in Intune if the app needs one.' }
+    if ($ui.ChkNoProcessCheck.IsChecked) { $hint += 'Only for installers that can handle an open app themselves. Requirement.ps1 then doesn''t check it either.' }
+    if (-not $hint.Count) { $hint += 'Default: a popup with Later and Update now, and the installation waits until the app is closed. You can also change these switches later at the top of Install.ps1 in Intune.' }
+    $ui.TxtPopupHint.Text = $hint -join ' '
+}
+
 function Update-RestartPanel
 {
     $on = [string]$ui.CmbRestart.SelectedItem.Tag -ne 'Never'
@@ -4593,6 +4659,9 @@ function Read-Form
         DetectRegValue        = $ui.TxtDetectRegValue.Text.Trim()
         DetectScript          = $ui.TxtDetectScript.Text.TrimEnd()
         InstallDuringSetup    = [bool]$ui.ChkDuringSetup.IsChecked
+        NoPopup               = [bool]($ui.ChkNoPopup.IsChecked -or $ui.ChkSilent.IsChecked)
+        Silent                = [bool]$ui.ChkSilent.IsChecked
+        NoProcessCheck        = [bool]$ui.ChkNoProcessCheck.IsChecked
         MaxPostpones          = $ui.TxtMaxPostpones.Text.Trim()
         PostponeHours         = $ui.TxtPostponeHours.Text.Trim()
         ConsentTimeoutMinutes = $ui.TxtConsentTimeout.Text.Trim()
@@ -4632,6 +4701,10 @@ function Import-App([string]$AppId)
     $ui.TxtAccent.Text      = if ($d.AccentColor) { $d.AccentColor } else { '#185FA5' }
     $ui.ChkOnlyExisting.IsChecked = if ($null -eq $d.OnlyUpdateExisting) { $true } else { [bool]$d.OnlyUpdateExisting }
     $ui.ChkDuringSetup.IsChecked  = $d.InstallDuringSetup -ne $false
+    $ui.ChkSilent.IsChecked         = $d.Silent -eq $true
+    $ui.ChkNoPopup.IsChecked        = $d.NoPopup -eq $true -or $d.Silent -eq $true
+    $ui.ChkNoProcessCheck.IsChecked = $d.NoProcessCheck -eq $true
+    Update-PopupPanel
     $ui.TxtMaxPostpones.Text   = if ($null -ne $d.MaxPostpones) { $d.MaxPostpones } else { 5 }
     $ui.TxtPostponeHours.Text  = if ($null -ne $d.PostponeHours) { $d.PostponeHours } else { 24 }
     $ui.TxtConsentTimeout.Text = if ($null -ne $d.ConsentTimeoutMinutes) { $d.ConsentTimeoutMinutes }
@@ -4701,7 +4774,7 @@ function Save-App
     if (-not $script:CurrentApp) { return $false }
     Update-InstallPreview
     $d = Read-Form
-    $errors = Test-AppData $d
+    $errors = @(Test-AppData $d) + @(Get-MissingStepFiles $ui.TxtInstallCmd.Text)
     if ($errors) { Show-Error ("Check the following:`n`n- " + ($errors -join "`n- ")); return $false }
 
     $dir = Get-AppFolder
@@ -5044,7 +5117,40 @@ $ui.BtnCompRemove.Add_Click({
     [void]$script:Components.Remove($c)
     if ($r -eq 'Yes') { Remove-Item -LiteralPath (Join-Path (Get-AppFolder) $c.File) -Force -ErrorAction SilentlyContinue }
     Update-InstallPreview; Update-FileList
-    Confirm-AutoSteps
+    Confirm-AutoSteps $c.File
+})
+
+# Choose again what happens with one or more selected rows: install as a component, copy to a folder or only include
+$ui.BtnCompChange.Add_Click({
+    $rows = @($ui.DgComponents.SelectedItems | Where-Object { $_ })
+    if (-not $rows.Count) { Show-Error 'Select one or more rows in the table first.'; return }
+    $rows = @($rows | Where-Object { -not (Get-AdmxForRow $_) -and $_.Action -ne 'Logo' })
+    if (-not $rows.Count) { Show-Info 'The logo and the registry file from an ADMX keep their use. Double-click the ADMX file to change its settings.'; return }
+    $all = $null; $changed = @(); $toComponent = $false
+    for ($i = 0; $i -lt $rows.Count; $i++)
+    {
+        $r = $rows[$i]
+        $cur = if (-not $r.IsFile) { 'Component' } elseif ($r.Action -eq 'Copy') { 'CopyTo' } else { 'KeepOnly' }
+        $choice = if ($all -and -not ($all.Action -eq 'Component' -and -not (Test-InstallerFile $r.File))) { $all } else { Show-FileActionDialog $r.File ($rows.Count - $i - 1) $cur $(if ($cur -eq 'CopyTo') { "$($r.Args)" }) }
+        if (-not $choice) { continue }
+        if ($choice.All) { $all = $choice }
+        if ($choice.Action -eq $cur -and ($cur -ne 'CopyTo' -or $choice.Target -eq "$($r.Args)")) { continue }
+        # Away from the old use
+        if ($cur -eq 'Component') { $comp = $script:Components | Where-Object { $_.File -eq $r.File } | Select-Object -First 1; if ($comp) { [void]$script:Components.Remove($comp) } }
+        $ui.TxtPostInstall.Text = Remove-CopyStep $r.File $ui.TxtPostInstall.Text
+        # The new use
+        switch ($choice.Action)
+        {
+            'Component' { [void](Add-ComponentFile (Join-Path (Get-AppFolder) $r.File) $false); $toComponent = $true }
+            'CopyTo'    { Add-CopyStep $r.File $choice.Target }
+        }
+        $changed += $r.File
+    }
+    # Still exactly one main component
+    if ($script:Components.Count -and -not @($script:Components | Where-Object { $_.Main }).Count) { $script:Components[0].Main = $true }
+    Sync-UninstallCleanup
+    Update-InstallPreview; Update-FileList
+    if ($changed) { Set-Status "Changed: $($changed -join ', ')"; if ($toComponent -or @($rows | Where-Object { -not $_.IsFile }).Count) { Confirm-AutoSteps } }
 })
 
 $ui.BtnCompUp.Add_Click({
@@ -5182,6 +5288,11 @@ $ui.BtnCompAdd.Add_Click({
         $fn = $files[$i]; $name = [System.IO.Path]::GetFileName($fn)
         if ([System.IO.Path]::GetExtension($fn) -ieq '.admx') { Show-AdmxDialog $fn; continue }   # ADMX: choose settings
         if ([System.IO.Path]::GetExtension($fn) -ieq '.adml') { Show-Info "$name is the text file of an ADMX. Choose the .admx; the Builder finds the ADML itself."; continue }
+        # Double extension (e.g. Install.cmd.cmd or setup.exe.txt): Explorer hides the last one when file extensions are off
+        if ($name -match '\.(exe|msi|msp|ps1|cmd|bat|reg|txt)\.(exe|msi|msp|ps1|cmd|bat|reg|txt)$')
+        {
+            Show-Info "$name has two extensions. Explorer probably hides the last one (View > File name extensions is off). It works, but the name in the steps is then $name. Rename the file first if that is not what you want."
+        }
         # "The same for all files" doesn't apply to "component" for a file that isn't an installer
         $choice = if ($all -and -not ($all.Action -eq 'Component' -and -not (Test-InstallerFile $name))) { $all } else { Show-FileActionDialog $name ($files.Count - $i - 1) }
         if (-not $choice) { continue }
@@ -5460,6 +5571,7 @@ $ui.BtnPrevRestartForced.Add_Click({ Show-Preview 'restartforced' })
 $ui.BtnPrevUninstalling.Add_Click({ Show-Preview 'uninstalling' })
 $ui.BtnPrevUninstalled.Add_Click({ Show-Preview 'uninstalled' })
 $ui.CmbRestart.Add_SelectionChanged({ Update-RestartPanel })
+foreach ($n in 'ChkNoPopup', 'ChkSilent', 'ChkNoProcessCheck') { $ui[$n].Add_Click({ Update-PopupPanel }) }
 $ui.CmbDetect.Add_SelectionChanged({ Update-DetectPanels })
 $ui.ChkDetectAnyVersion.Add_Click({ Update-DetectPanels })
 $ui.TxtDetectName.Add_TextChanged({ if ([string]$ui.CmbDetect.SelectedItem.Tag -eq 'AppsAndFeatures') { Update-DetectPanels } })

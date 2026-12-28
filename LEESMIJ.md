@@ -47,7 +47,12 @@ Dubbelklik daarna op **`Start-Builder.cmd`**. Na de eerste keer kun je ook de sn
    - **Instellingen uit een ADMX (optioneel):** met *Instellingen uit ADMX...* (of door bij *Toevoegen...* een `.admx` te kiezen) open je een venster met alle instellingen uit de ADMX van de app, met de uitleg uit de ADML (die zoekt de Builder zelf in de taalmap ernaast, bijv. `nl-NL` of `en-US`). Zoek een instelling, kies *Ingeschakeld* of *Uitgeschakeld* en vul de waarden in; onder de velden zie je welke registerwaarden het worden. *Opslaan in het pakket* maakt `<naam>-instellingen.reg`, dat als onderdeel na de app wordt geïnstalleerd. Bij verwijderen gaan de waarden weer weg, en ook beleidssleutels die daarna leeg zijn. Je keuzes, de ADMX en de ADML staan in `Apps\<AppId>\_admx\`; die map gaat niet mee naar de laptop. Later aanpassen: klik weer op *Instellingen uit ADMX...* en kies *Bewerken: <naam>.admx* (of *Andere ADMX importeren...* voor een tweede ADMX), of dubbelklik in de tabel op `<naam>-instellingen.reg`. Handig voor instellingen die bij de app horen, zoals de ingebouwde updater uitzetten: dan heb je één compleet pakket. Beleid dat je centraal wilt beheren en bewaken, zet je beter in een configuratieprofiel in Intune (*Devices* → *Configuration* → *Import ADMX*), want wat het pakket zet, controleert Intune daarna niet. Gebruikersinstellingen (alleen *User*) kunnen niet: de installatie draait als SYSTEM.
    - **Verwijderstappen voor onderdelen:** voor elk extra onderdeel zet de Builder in de verwijderstappen een blok *rem Onderdeel: … ongedaan maken*, in omgekeerde volgorde van installeren. Een `.msi` wordt verwijderd met de productcode. Een `.exe` wordt op naam verwijderd via `Remove-App.ps1`. Bij een `.reg` worden de waarden verwijderd die het bestand zet. Bij een `.ps1` of `.cmd` gebruikt de Builder een verwijderscript met dezelfde naam (`<naam>-uninstall.ps1`, `<naam>-verwijderen.cmd`, `Uninstall-<naam>.ps1`; zet dat in het pakket met *Toevoegen... > Alleen meenemen*), of de schakelaar `-Uninstall` (of `-Remove`/`-Verwijderen`) als het script die heeft. Anders leest de Builder het script en zet hij zelf de verwijderregels neer voor wat het aanmaakt: snelkoppelingen (`CreateShortcut`), bestanden en mappen (`New-Item`, `Copy-Item`, `Set-Content`, `copy`, `md`), registerwaarden en -sleutels (`New-ItemProperty`, `Set-ItemProperty`, `reg add`), geplande taken, services, firewallregels en omgevingsvariabelen. Paden met `$env:...`, `Join-Path`, `[Environment]::GetFolderPath(...)` en eigen variabelen worden ingevuld. Zo'n blok begint met *rem Afgeleid uit …*; past het script later aan, dan past het blok mee, tenzij je het blok zelf hebt aangepast. Wat de Builder niet kan terugdraaien (bijv. een `.exe` die het script start, of `Add-Content` aan een bestaand bestand), staat als *rem VUL IN* met het regelnummer erbij, en daarvoor waarschuwt het bouwscript. Runtimes en redistributables (vcredist, .NET, WebView) blijven staan: andere apps kunnen ze ook gebruiken. Een blok dat je zelf aanpast, blijft zoals het is.
 4. **Tabblad 3 – Teksten.** Vul eigen teksten in of laat ze leeg. Met de voorbeeldknoppen zie je elke popup rechtsonder op je scherm; er wordt niets geïnstalleerd.
-5. **Tabblad 4 – Uitstellen.** Hoe vaak, hoe lang en hoeveel minuten waarschuwing. Onder *Wanneer mag de update komen?* stel je in:
+5. **Tabblad 4 – Uitstellen.** Bovenaan, bij *Popup en controles*, kies je met vinkjes:
+   - **Geen popup:** direct installeren zonder te vragen; de meldingen rechtsonder (bezig, klaar) blijven.
+   - **Helemaal stil:** geen popup en geen meldingen; de gebruiker merkt niets. Ook geen herstartmelding van de kit.
+   - **Niet controleren of de app open staat:** alleen voor installers die zelf met een open app om kunnen gaan. `Requirement.ps1` controleert het dan ook niet.
+
+   Deze vinkjes zijn de standaardwaarden van de schakelaars bovenaan `Install.ps1`; bij de *Command line*-installer zet `Intune-settings.txt` de juiste parameters achter `install.cmd`. Daaronder: hoe vaak, hoe lang en hoeveel minuten waarschuwing (alleen als er een popup is). Onder *Wanneer mag de update komen?* stel je in:
    - **Tijdvenster:** *altijd*, *alleen binnen de gekozen tijden* of *alleen buiten de gekozen tijden* (bijvoorbeeld avond, nacht, weekend), met eigen tijden en dagen. Bij *Tijden* vul je één of meer blokken in, gescheiden door komma's, bijvoorbeeld `08:00-17:00` of `09:00-10:00, 13:00-14:00`. Buiten het venster komt er geen popup en geen installatie. Intune probeert het bij een volgende controle opnieuw, dus de update start niet precies op de minuut.
    - **Inactief:** direct installeren, zonder popup, als de gebruiker een aantal minuten niets doet of het scherm vergrendeld is. Staat de app open, dan wacht de installatie gewoon.
    - **Niemand ingelogd:** direct installeren (ook buiten het venster; nodig voor Autopilot) of wachten tot er iemand is ingelogd.
@@ -58,7 +63,7 @@ Dubbelklik daarna op **`Start-Builder.cmd`**. Na de eerste keer kun je ook de sn
      - Intune krijgt dan exitcode 0, zodat er geen tweede herstartmelding komt.
      - Tijdens Autopilot regelt de inrichtingspagina de herstart.
      - De herinnering is een geplande taak (*AppUpdateKit Herstart <AppId>*), die zichzelf opruimt na de herstart.
-   - **Verwijderen:** met *Meldingen tonen als de app via Intune wordt verwijderd* ziet de gebruiker rechtsonder "… wordt verwijderd", en daarna "… is verwijderd" (groen) of "Verwijderen niet gelukt" (rood). Standaard staat dit uit. De teksten pas je aan in tabblad 3. Bij de PowerShell-installer zet je het ook aan of uit met `$Melding` in `Uninstall.ps1`. Bij het verwijderen worden de teller, de instellingen en een eventuele herstartherinnering opgeruimd; `update.log` blijft staan.
+   - **Verwijderen:** met *Meldingen tonen als de app via Intune wordt verwijderd* ziet de gebruiker rechtsonder "… wordt verwijderd", en daarna "… is verwijderd" (groen) of "Verwijderen niet gelukt" (rood). Standaard staat dit uit. De teksten pas je aan in tabblad 3. Bij de PowerShell-installer zet je het ook aan of uit met `$Notify` in `Uninstall.ps1`. Bij het verwijderen worden de teller, de instellingen en een eventuele herstartherinnering opgeruimd; `update.log` blijft staan.
 6. Klik op **Bouw pakket**. De eerste keer vraagt de Builder om IntuneWinAppUtil.exe van Microsoft te downloaden. Daarna staat `install.intunewin` klaar in de map die je bij *Pakket opslaan in* hebt gekozen (bijv. `...\versies\<versie>\intune-package`), samen met de Intune-scripts en een lijst met instellingen. Op het tabblad *Resultaat* zie je wat er tijdens het bouwen gebeurde.
 7. **Tabblad 5 – Versies.** Alle builds blijven bewaard, met een volledige kopie (ook de installers). Bouw je een versie opnieuw, dan gaat de vorige build van die versie naar het archief en staat hij in de lijst als "(vervangen)". Klik op een build om te zien hoe die gemaakt is: instellingen, onderdelen, stappen, teksten, bouwinfo en wat er anders is dan nu. Met *Voorbeeld van deze versie* zie je de popups van toen.
    - **Kopie maken en aanpassen:** zet een volledige kopie van de gekozen build klaar als werkversie, ook van een oudere of gearchiveerde build. Pas alleen aan wat nodig is en bouw opnieuw:
@@ -103,7 +108,7 @@ Elke build maakt naast `install.intunewin` ook **`Intune\Install.ps1`** en **`In
 Het voordeel: de instellingen, teksten, installatieparameters en extra stappen staan in dat script, niet in het pakket. Pas je daar iets aan, dan doe je dat direct in Intune, zonder opnieuw te verpakken. Opnieuw verpakken is alleen nodig bij een nieuwe installer, een ander logo of een nieuwe kit-versie.
 
 Bovenaan `Install.ps1` staat wat je mag aanpassen:
-1. **Schakelaars:** `$GeenProcescheck`, `$GeenPopup`, `$Stil`, plus eigen schakelaars, bijvoorbeeld `NOSHORTCUTS` om het maken van snelkoppelingen over te slaan.
+1. **Schakelaars:** `$NoProcessCheck`, `$NoPopup`, `$Silent` (standaard zoals aangevinkt in tabblad 4 van de Builder), plus eigen schakelaars, bijvoorbeeld `NOSHORTCUTS` om het maken van snelkoppelingen over te slaan.
 2. **Instellingen en teksten:** zelfde velden als `app.psd1`.
 3. **Installatiestappen:** per onderdeel de opdrachtregel en de exitcodes die als gelukt tellen, plus de extra cmd-regels ervoor en erna.
 
@@ -119,7 +124,7 @@ Achter `install.cmd` kun je in Intune parameters zetten, bijvoorbeeld `install.c
 
 | Parameter | Wat het doet |
 |---|---|
-| `/noprocesscheck` | Niet controleren of de app open staat. Upload dan **`Intune\Requirement-NoProcessCheck.ps1`** als requirement-script, anders houdt het gewone script de installatie nog tegen. De installer moet zelf met een open app om kunnen gaan. |
+| `/noprocesscheck` | Niet controleren of de app open staat. Upload dan **`Intune\Requirement-NoProcessCheck.ps1`** als requirement-script, anders houdt het gewone script de installatie nog tegen (heb je in de Builder *Niet controleren of de app open staat* aangevinkt, dan controleert `Requirement.ps1` het al niet). De installer moet zelf met een open app om kunnen gaan. |
 | `/noconsent` | Geen popup, direct installeren. De meldingen rechtsonder blijven. |
 | `/silent` | Geen popup en geen meldingen. |
 | `/<eigen naam>` | Beschikbaar in `install-app.cmd` als `APP_<NAAM>`. Bijvoorbeeld `/noshortcuts` geeft `APP_NOSHORTCUTS`. |
@@ -148,6 +153,38 @@ In Intune:
 3. Let bij grote pakketten op de ESP-time-out (standaard 60 minuten).
 
 Staat de optie uit, dan slaat het pakket de inrichting over en komt de app daarna gewoon, met popup.
+
+## Drivers (printers en andere apparaten)
+
+Een driver is geen app met een installer: het gaat om een `.inf`-bestand met `.cat`-bestanden en meestal submappen. De wizard van de leverancier (bijv. `PrnInst.exe` van Zebra) negeert vaak de parameters voor stil installeren. Installeer de driver daarom met **pnputil** van Windows zelf:
+
+1. Pak de driver uit en zet **de hele map** in de app-map: het `.inf`-bestand, de `.cat`-bestanden én de submappen (bijv. `Common` en `Win64`). Submappen gaan bij het bouwen vanzelf mee. Kies bij het toevoegen van losse bestanden *Alleen meenemen in het pakket*.
+2. Zet in de app-map `Install-Driver.cmd` (vervang `ZDesigner.inf` door de naam van jouw driver) en voeg hem toe als hoofdonderdeel, met exitcodes `0 3010`:
+   ```bat
+   @echo off
+   pnputil /add-driver "%~dp0ZDesigner.inf" /install
+   set RC=%ERRORLEVEL%
+   rem 259 = geen aangesloten apparaat dat hem nu gebruikt: dat is prima
+   if "%RC%"=="259" exit /b 0
+   exit /b %RC%
+   ```
+   Sluit iemand daarna het apparaat aan, dan pakt Windows de driver zelf uit de driverstore.
+3. **Detectie:** kies *Eigen detectiescript*. De registersleutels onder `DriverDatabase` werken niet (Windows bewaart een driver daar als `oem<nummer>.inf`). Kijk in de driverstore:
+   ```powershell
+   $MinVersion = '10.6.26.28275'   # de versie uit DriverVer in het .inf-bestand
+   $store = Join-Path $env:windir 'System32\DriverStore\FileRepository'
+   foreach ($dir in @(Get-ChildItem -Path $store -Directory -Filter 'zdesigner.inf_*' -ErrorAction SilentlyContinue)) {
+       $line = Select-String -Path (Join-Path $dir.FullName 'zdesigner.inf') -Pattern '^\s*DriverVer\s*=' -ErrorAction SilentlyContinue | Select-Object -First 1
+       if ($line -and $line.Line -match ',\s*([\d\.]+)' -and [version]$Matches[1] -ge [version]$MinVersion) { Write-Output "Gedetecteerd: $($dir.Name) $($Matches[1])"; break }
+   }
+   exit 0
+   ```
+4. **Verwijderen:** zet in `uninstall-app.cmd`:
+   ```bat
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$rc = 0; Get-WindowsDriver -Online | Where-Object { $_.OriginalFileName -like '*\zdesigner.inf' -and $_.Version -eq '10.6.26.28275' } | ForEach-Object { pnputil /delete-driver $_.Driver /uninstall /force; if ($LASTEXITCODE -notin 0, 3010) { $rc = $LASTEXITCODE } }; exit $rc"
+   set APP_EXITCODE=%ERRORLEVEL%
+   ```
+5. Vink in tabblad 4 *Helemaal stil* en *Niet controleren of de app open staat* aan: de gebruiker hoeft van een driver niets te merken.
 
 ## Zonder Builder: een nieuwe app in 4 stappen
 

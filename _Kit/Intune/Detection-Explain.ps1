@@ -84,8 +84,17 @@ switch ($Method) {
             else { Say "Registry key exists, but no value was specified to compare version $MinVersion with. Fill in e.g. DisplayVersion at Value." }
         }
         else {
-            Say "Registry key does not exist: $RegKey$(if ($alt) { " (not under $alt either)" })"
+            # Test-Path also says 'no' when the key exists but this account may not read it
+            $denied = $false
+            try { $null = Get-Item -LiteralPath $key -ErrorAction Stop }
+            catch { $denied = $_.Exception -is [System.Security.SecurityException] -or $_.Exception -is [System.UnauthorizedAccessException] -or "$($_.CategoryInfo.Category)" -eq 'PermissionDenied' }
+            if ($denied) {
+                Say "No access to the registry key with your account: $RegKey"
+                Say 'The test runs as you; Intune runs the detection as SYSTEM, which can usually read it. Check it in regedit as administrator, or choose another detection.'
+            }
+            else { Say "Registry key does not exist: $RegKey$(if ($alt) { " (not under $alt either)" })" }
             if ($key -match '\\Uninstall\\\{') { Say 'For an MSI this is the key of exactly this version: is this version (already) installed on this PC?' }
+            if ($key -match '\\DriverDatabase\\DriverInfFiles\\(?!oem\d)') { Say 'Windows saves a driver there as oem<number>.inf, not under its own name. For a driver, use a detection script on the driver store (see README, Drivers).' }
         }
     }
     default {

@@ -40,8 +40,8 @@ function Test-KitFile([string]$Rel, [switch]$Comments, [hashtable]$Special = @{}
     }
 }
 
-# The Builder (without comments: those stay English) and the other scripts in the kit folder
-Test-KitFile 'AppUpdateKit-Builder.ps1' -Special @{ ('$ThisBuilderLang = ''en''   # LANG' + 'CODE') = ('$ThisBuilderLang = ''' + $Language + '''   # LANG' + 'CODE') }
+# The Builder (its comments are only translated for the Dutch-only kit, Tools\Build-DutchKit.ps1) and the other scripts in the kit folder
+Test-KitFile 'AppUpdateKit-Builder.ps1' -Comments -Special @{ ('$ThisBuilderLang = ''en''   # LANG' + 'CODE') = ('$ThisBuilderLang = ''' + $Language + '''   # LANG' + 'CODE') }
 foreach ($f in 'Build-Package.ps1', 'New-App.ps1', 'Update-Kit.ps1') { Test-KitFile $f -Comments }
 # Scripts for the laptop and the template for a new app
 foreach ($f in Get-ChildItem -LiteralPath (Join-Path $Root '_Kit') -Recurse -File -Include *.ps1, *.cmd)
@@ -50,6 +50,9 @@ foreach ($f in Get-ChildItem -LiteralPath (Join-Path $Root '_Kit') -Recurse -Fil
 }
 Test-KitFile (Join-Path '_Template' 'app.psd1') -Comments
 foreach ($f in 'install-app.cmd', 'uninstall-app.cmd') { Test-KitFile (Join-Path '_Template' $f) }
+# Small files that only the Dutch-only kit translates
+Test-KitFile (Join-Path '_Kit' 'Settings.default.psd1') -Comments
+foreach ($f in 'Start-Builder.cmd', (Join-Path 'Apps' 'README.txt'), (Join-Path 'Output' 'README.txt')) { Test-KitFile $f }
 
 # Report
 $missing = @($report.Missing | Select-Object -Unique)

@@ -38,7 +38,12 @@
                                     #          also if OnlyUpdateExisting is on
                                     # $false = skip during Autopilot, then normally with popup
 
-    # ---------- 4. Postpone ----------
+    # ---------- 4. Popup and checks ----------
+    NoPopup        = $false         # $true = no popup, install right away (the notifications bottom right stay)
+    Silent         = $false         # $true = no popup and no notifications
+    NoProcessCheck = $false         # $true = don't check whether the app is open (the installer must handle that itself)
+
+    # ---------- 4a. Postpone ----------
     MaxPostpones          = 5       # how often "Later" is allowed
     PostponeHours         = 24      # how long one postpone lasts
     ConsentTimeoutMinutes = 15      # after this many minutes without a choice: close the window and ask again later
