@@ -1,6 +1,8 @@
 # AppUpdateKit – update-pakketten met popup, voor elke app
 
 > 📖 Uitleg met screenshots op mijn blog: [AppUpdateKit: app-updates via Intune met een nette popup](https://fonferek.cloud/blog/appupdatekit-app-updates-met-popup-in-intune/).
+>
+> 🎬 AppUpdateKit in 45 seconden (Engels): [bekijk de video op YouTube](https://www.youtube.com/watch?v=vL0GpffhjVU) · [kanaal @AppUpdateKit](https://www.youtube.com/@AppUpdateKit)
 
 <p align="center">
   <img src="docs/images/demo-nl.gif" alt="Demo: popup met Later, laatste waarschuwing met aftelklok, melding tijdens de installatie en het resultaat" width="800">

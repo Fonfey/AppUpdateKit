@@ -5,6 +5,8 @@
 > 🇬🇧 🇳🇱 The Builder and the popups are available in **English** and **Dutch**. The Builder asks which language you want the first time you start it, and each app has its own language for the popups and the scripts on the laptop. Every text the user sees can also be edited. The full manual ([LEESMIJ.md](LEESMIJ.md)) is in Dutch.
 >
 > 📖 Walkthrough with screenshots (in Dutch): [AppUpdateKit: app-updates via Intune met een nette popup](https://fonferek.cloud/blog/appupdatekit-app-updates-met-popup-in-intune/)
+>
+> 🎬 AppUpdateKit in 45 seconds: [watch the video on YouTube](https://www.youtube.com/watch?v=vL0GpffhjVU) · [channel @AppUpdateKit](https://www.youtube.com/@AppUpdateKit)
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="Demo: consent popup with Later, final warning with countdown, installing notification and result" width="800">
